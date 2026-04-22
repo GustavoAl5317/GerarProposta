@@ -121,8 +121,11 @@ function formatCNPJ(value) {
 function formatDate(dateStr) {
   if (!dateStr) return '';
   try {
+    if (typeof window !== 'undefined' && typeof window.formatDateDisplayBr === 'function') {
+      return window.formatDateDisplayBr(dateStr);
+    }
     const date = new Date(dateStr);
-    return date.toLocaleDateString('pt-BR');
+    return date.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   } catch (e) {
     return dateStr;
   }

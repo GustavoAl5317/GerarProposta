@@ -18,8 +18,6 @@
     el.addEventListener('input', function () {
       ensureClientOptions();
       window.CLIENT_OPTIONS.proposalAlteracao = this.value || '';
-      var s6 = document.getElementById('proposal-alteracao');
-      if (s6 && document.activeElement !== s6) s6.value = this.value || '';
     });
     el.addEventListener('blur', function () {
       document.dispatchEvent(new CustomEvent('app:changed', { detail: { source: 'versions-step' } }));
@@ -92,7 +90,11 @@
       var el = list[i];
       var vid = el.ID != null ? Number(el.ID) : NaN;
       var vnum = escapeHtml(el.VERSAO || '—');
-      var data = escapeHtml(el.DATA || el.DATE_CREATE || '');
+      var rawD = el.DATA != null && String(el.DATA) !== '' ? el.DATA : el.DATE_CREATE;
+      var data =
+        rawD != null && String(rawD) !== '' && typeof window.formatDateDisplayBr === 'function'
+          ? escapeHtml(window.formatDateDisplayBr(String(rawD)))
+          : escapeHtml(rawD != null && String(rawD) !== '' ? String(rawD) : '—');
       var autor = escapeHtml(el.AUTOR_NOME || el.AUTOR || '');
       var alt = escapeHtml(el.ALTERACAO || '');
       var hasPdf = !!el.__hasPdf;
@@ -101,7 +103,7 @@
       frag += '<article class="versions-card">';
       frag += '<div class="versions-card__head">';
       frag += '<span class="versions-card__badge">v' + vnum + '</span>';
-      frag += '<div class="versions-card__meta">' + (data ? escapeHtml(data) : '—') + '</div>';
+      frag += '<div class="versions-card__meta">' + (data || '—') + '</div>';
       frag += '</div>';
       frag += '<div class="versions-card__body">';
       if (autor) {
@@ -158,11 +160,15 @@
     });
   }
 
-  document.addEventListener('app:changed', function () {
-    if (window.CURRENT_STEP === 0) {
-      window.renderVersionsStep();
-    }
+  // Só reage a mudança de negócio; outros app:changed (produtos, serviços, revisão) não devem refazer o fetch.
+  document.addEventListener('app:changed', function (e) {
+    var src = e && e.detail && e.detail.source;
+    if (src !== 'deal') return;
+    if (window.CURRENT_STEP !== 0) return;
+    if (typeof window.renderVersionsStep === 'function') window.renderVersionsStep();
   });
+
+  var _versionsFetchSeq = 0;
 
   window.renderVersionsStep = function renderVersionsStep() {
     wireAlteracaoStep0();
@@ -173,6 +179,7 @@
 
     var id = selectedDealId();
     if (!id || id <= 0) {
+      _versionsFetchSeq += 1;
       renderEmpty(
         root,
         '<div class="versions-step-empty"><div class="versions-step-empty__icon">📂</div>' +
@@ -181,6 +188,7 @@
       return;
     }
 
+    var fetchId = ++_versionsFetchSeq;
     root.innerHTML =
       '<div class="versions-step-loading"><div class="versions-step-loading__orb"></div><p>Carregando versões…</p></div>';
 
@@ -195,9 +203,17 @@
     window
       .versionApiFetchDealVersions(id)
       .then(function (elements) {
+        if (fetchId !== _versionsFetchSeq) return;
+        if (window.CURRENT_STEP !== 0) return;
+        var r = document.getElementById('versions-step-root');
+        if (!r || r !== root) return;
         renderCards(root, elements);
       })
       .catch(function (e) {
+        if (fetchId !== _versionsFetchSeq) return;
+        if (window.CURRENT_STEP !== 0) return;
+        var r = document.getElementById('versions-step-root');
+        if (!r || r !== root) return;
         renderEmpty(
           root,
           '<div class="versions-step-error">Não foi possível carregar as versões. ' +

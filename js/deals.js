@@ -316,6 +316,73 @@ function isUserFromEngenharia(user, callback) {
   callback(isEngenharia);
 }
 
+/**
+ * ENTITY_ID usado em crm.status.list para etapas de negócio (funil padrão vs funis com CATEGORY_ID).
+ */
+function dealCategoryToStatusEntityId(categoryId) {
+  var c = categoryId == null || categoryId === "" ? 0 : Number(categoryId);
+  if (isNaN(c) || c === 0) return "DEAL_STAGE";
+  return "DEAL_STAGE_" + c;
+}
+
+/**
+ * Busca nomes das etapas (NAME) para cada funil presente em categoryIds; callback recebe
+ * mapa chave "CATEGORY|STAGE_ID" -> nome legível.
+ */
+function fetchDealStageNameMap(categoryIds, callback) {
+  var map = {};
+  var ids = [];
+  (categoryIds || []).forEach(function (c) {
+    var n = c == null || c === "" ? 0 : Number(c);
+    if (isNaN(n)) n = 0;
+    if (ids.indexOf(n) < 0) ids.push(n);
+  });
+  if (ids.length === 0) {
+    if (typeof callback === "function") callback(map);
+    return;
+  }
+  var left = ids.length;
+  ids.forEach(function (cat) {
+    var entityId = dealCategoryToStatusEntityId(cat);
+    BX24.callMethod(
+      "crm.status.list",
+      { filter: { ENTITY_ID: entityId }, order: { SORT: "ASC" } },
+      function (res) {
+        if (!res.error()) {
+          var rows = res.data() || [];
+          for (var i = 0; i < rows.length; i++) {
+            var s = rows[i];
+            var sid = s.STATUS_ID != null ? String(s.STATUS_ID) : s.status_id != null ? String(s.status_id) : "";
+            if (sid === "") continue;
+            var name = s.NAME != null && String(s.NAME).trim() !== "" ? String(s.NAME).trim() : sid;
+            map[String(cat) + "|" + sid] = name;
+          }
+        }
+        left -= 1;
+        if (left <= 0 && typeof callback === "function") callback(map);
+      }
+    );
+  });
+}
+
+function dealStageNameFromMap(map, deal) {
+  var cat = deal.CATEGORY_ID != null && deal.CATEGORY_ID !== "" ? Number(deal.CATEGORY_ID) : 0;
+  if (isNaN(cat)) cat = 0;
+  var sid = deal.STAGE_ID != null && deal.STAGE_ID !== "" ? String(deal.STAGE_ID) : "";
+  if (!sid) return "—";
+  var k = String(cat) + "|" + sid;
+  if (map[k]) return map[k];
+  if (cat !== 0 && map["0|" + sid]) return map["0|" + sid];
+  return sid;
+}
+
+function escDealListHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 // Definir e expor loadDeals imediatamente
 window.loadDeals = function loadDeals(filterText) {
   const dealListEl = document.getElementById("deal-list");
@@ -392,42 +459,46 @@ window.loadDeals = function loadDeals(filterText) {
           return;
         }
 
-        let html = "";
-        
+        var catSet = {};
         deals.forEach(function (d) {
-          html +=
-            "" +
-            '<div class="deal-item" data-id="' +
-            d.ID +
-            '">' +
-            '<div class="deal-title">#' +
-            d.ID +
-            " - " +
-            (d.TITLE || "(sem título)") +
-            "</div>" +
-            '<div class="deal-meta">Valor: ' +
-            (d.OPPORTUNITY || 0) +
-            " " +
-            (d.CURRENCY_ID || "") +
-            "</div>" +
-            '<div class="deal-meta">Stage: ' +
-            (d.STAGE_ID || "-") +
-            "</div>" +
-            "</div>";
+          var c = d.CATEGORY_ID != null && d.CATEGORY_ID !== "" ? Number(d.CATEGORY_ID) : 0;
+          if (isNaN(c)) c = 0;
+          catSet[c] = true;
         });
+        var categoryIds = Object.keys(catSet);
 
-        dealListEl.innerHTML = html;
+        fetchDealStageNameMap(categoryIds, function (stageNameMap) {
+          var html = "";
+          deals.forEach(function (d) {
+            var stageLabel = escDealListHtml(dealStageNameFromMap(stageNameMap, d));
+            html +=
+              '<div class="deal-item" data-id="' +
+              d.ID +
+              '">' +
+              '<div class="deal-title">#' +
+              d.ID +
+              " - " +
+              escDealListHtml(d.TITLE || "(sem título)") +
+              "</div>" +
+              '<div class="deal-meta">Etapa: ' +
+              stageLabel +
+              "</div>" +
+              "</div>";
+          });
 
-        dealListEl.querySelectorAll(".deal-item").forEach(function (el) {
-          el.addEventListener("click", function () {
-            const id = this.getAttribute("data-id");
-            if (id) {
-            dealListEl
-              .querySelectorAll(".deal-item")
-              .forEach((e) => e.classList.remove("active"));
-            this.classList.add("active");
-            selectDeal(id);
-            }
+          dealListEl.innerHTML = html;
+
+          dealListEl.querySelectorAll(".deal-item").forEach(function (el) {
+            el.addEventListener("click", function () {
+              const id = this.getAttribute("data-id");
+              if (id) {
+                dealListEl
+                  .querySelectorAll(".deal-item")
+                  .forEach((e) => e.classList.remove("active"));
+                this.classList.add("active");
+                selectDeal(id);
+              }
+            });
           });
         });
       }
@@ -2836,12 +2907,7 @@ function updateAllFormFieldsFromVersion() {
     if (updateField('proposal-objective', CO.proposalObjective, 'objetivo')) updatedCount++;
   }
   
-  // Atualizar campo de alteração — deixar vazio para nova versão (Revisão e passo Versão)
-  const alteracaoInput = document.getElementById("proposal-alteracao");
-  if (alteracaoInput) {
-    alteracaoInput.value = '';
-    alteracaoInput.dispatchEvent(new Event('input', { bubbles: true }));
-  }
+  // Atualizar campo de alteração — deixar vazio para nova versão (etapa Versão)
   const alteracaoStep0 = document.getElementById("proposal-alteracao-step0");
   if (alteracaoStep0) {
     alteracaoStep0.value = "";

@@ -183,6 +183,9 @@ window.FORNECEDOR_DATA = window.FORNECEDOR_DATA || null;
 const WIZARD_STEP_IDS = [0, 1, 2, 3, 4, 6];
 window.WIZARD_STEP_IDS = WIZARD_STEP_IDS;
 let CURRENT_STEP = 0; // Primeiro passo: Versão
+try {
+  window.CURRENT_STEP = 0;
+} catch (e) {}
 const TOTAL_STEPS = 6;
 
 

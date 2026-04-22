@@ -296,13 +296,6 @@
     }
   }
 
-  function ensureAlteracaoState() {
-    if (!window.CLIENT_OPTIONS || typeof window.CLIENT_OPTIONS !== 'object') window.CLIENT_OPTIONS = {};
-    if (typeof window.CLIENT_OPTIONS.proposalAlteracao !== 'string') {
-      window.CLIENT_OPTIONS.proposalAlteracao = '';
-    }
-  }
-
   function ensureCnpjFaturamentoState() {
     if (!window.CLIENT_OPTIONS || typeof window.CLIENT_OPTIONS !== 'object') window.CLIENT_OPTIONS = {};
     if (typeof window.CLIENT_OPTIONS.proposalCnpjFaturamento !== 'string') {
@@ -648,58 +641,6 @@
   }
 
   // ----------------------------
-  // RENDER: ALTERAÇÃO FIELD (CONTROLE DE PROPOSTA)
-  // ----------------------------
-  function renderAlteracaoField() {
-    ensureAlteracaoState();
-    const value = window.CLIENT_OPTIONS.proposalAlteracao || '';
-
-    return `
-      <div style="margin-top:16px;padding:16px;background:#f9fafb;border-radius:10px;border:1px solid #e5e7eb;">
-        <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:#111827;display:flex;align-items:center;gap:6px;">
-          <span>📝</span>
-          <span>Alteração desta versão</span>
-        </div>
-        <textarea id="proposal-alteracao"
-          style="width:100%;max-width:100%;min-height:80px;max-height:180px;border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;font-size:13px;outline:none;resize:vertical;box-sizing:border-box;font-family:inherit;background:#fff;transition:border-color 0.15s ease,box-shadow 0.15s ease;"
-          placeholder="Descreva as alterações desta versão da proposta (ex: Ajuste de valores, Inclusão de novos produtos, Correção de informações fiscais, etc.)"
-          onfocus="this.style.borderColor='#1565d8';this.style.boxShadow='0 0 0 3px rgba(21,101,216,0.1)';"
-          onblur="this.style.borderColor='#d1d5db';this.style.boxShadow='none';"
-        >${esc(value)}</textarea>
-        <div style="font-size:11px;color:#6b7280;margin-top:6px;">
-          O mesmo texto pode ser editado na etapa <strong>Versão</strong>. Ele entra no <strong>documento</strong> (tabela de versionamento) e na nova linha do controle de versões. Se vazio, é usada a data da geração como descrição padrão.
-        </div>
-      </div>
-    `;
-  }
-
-  function bindAlteracaoField() {
-    const el = document.getElementById('proposal-alteracao');
-    if (!el) return;
-
-    // Remover listeners anteriores para evitar duplicação
-    const newEl = el.cloneNode(true);
-    el.parentNode.replaceChild(newEl, el);
-
-    newEl.addEventListener('input', function () {
-      ensureAlteracaoState();
-      window.CLIENT_OPTIONS.proposalAlteracao = this.value || '';
-      var t0 = document.getElementById('proposal-alteracao-step0');
-      if (t0 && document.activeElement !== t0) t0.value = this.value || '';
-      // Não disparar re-render durante digitação para evitar perda de foco
-    });
-
-    newEl.addEventListener('blur', function () {
-      // Só disparar evento quando sair do campo
-      if (typeof window.emitAppChange === 'function') {
-        window.emitAppChange('review');
-      } else {
-        document.dispatchEvent(new CustomEvent('app:changed', { detail: { source: 'review' } }));
-      }
-    });
-  }
-
-  // ----------------------------
   // RENDER: TABLES (PRODUCTS / SERVICES)
   // ----------------------------
   function formatTotalsFooterBlock(label, totalBRL) {
@@ -945,13 +886,6 @@
       bindPrazoEntregaField();
     }
 
-    // alteração (controle de proposta)
-    const wrapAlteracao = document.getElementById('proposal-alteracao-wrap');
-    if (wrapAlteracao) {
-      wrapAlteracao.innerHTML = renderAlteracaoField();
-      bindAlteracaoField();
-    }
-
     if (!items.length) {
       container.innerHTML = '<p style="font-size:12px;color:#777;">Nenhum item selecionado.</p>';
       setReviewTotalBrlDisplays(null);
@@ -1034,7 +968,6 @@
   // ----------------------------
   window.renderStep5Versao = async function renderStep5Versao() {
     const versionsContainer = document.getElementById('versions-container');
-    const wrapAlteracao = document.getElementById('proposal-alteracao-wrap');
 
     // Buscar e exibir versões existentes PRIMEIRO
     if (versionsContainer) {
@@ -1044,11 +977,6 @@
           '<div class="empty-state-box">' +
           '<p>Selecione um negócio na lista à esquerda para ver as versões disponíveis.</p>' +
           '</div>';
-        
-        // Não renderizar campo de alteração se não houver negócio selecionado
-        if (wrapAlteracao) {
-          wrapAlteracao.innerHTML = '';
-        }
         // Não redirecionar - apenas mostrar mensagem e permitir que o usuário continue
         return;
       }
@@ -1160,10 +1088,6 @@
                 </button>
               </div>
             `;
-            if (wrapAlteracao) {
-              wrapAlteracao.innerHTML = renderAlteracaoField();
-              bindAlteracaoField();
-            }
             return;
           }
         }
@@ -1189,12 +1113,6 @@
                   <p style="font-size:11px;color:#9ca3af;margin-top:6px;margin-bottom:0;">Esta será a primeira versão da proposta. Você pode continuar preenchendo os dados do zero.</p>
                 </div>
               `;
-              
-              // Renderizar campo de alteração apenas se não houver versões
-              if (wrapAlteracao) {
-                wrapAlteracao.innerHTML = renderAlteracaoField();
-                bindAlteracaoField();
-              }
             } else {
               // Documento e QUOTE_ID vêm em cada row (buildProposalControlRows), pois o mapa
               // versão→elemento quebrava quando VERSAO era inferida após ordenação.
@@ -1213,12 +1131,16 @@
                   ? 'border-bottom:1px solid #eef1f7;cursor:pointer;transition:background-color 0.2s;'
                   : 'border-bottom:1px solid #eef1f7;cursor:pointer;transition:background-color 0.2s;opacity:0.7;';
                 
+                var dataShow = row.DATA != null && String(row.DATA) !== '' ? String(row.DATA) : '—';
+                if (dataShow !== '—' && typeof window.formatDateDisplayBr === 'function') {
+                  dataShow = window.formatDateDisplayBr(dataShow);
+                }
                 tableRows += `
                   <tr class="${rowClass}" data-quote-id="${quoteIdValue || ''}" data-version="${esc(row.VERSAO || '')}" style="${rowStyle}" 
                       onmouseover="this.style.backgroundColor='#f0f7ff';" 
                       onmouseout="this.style.backgroundColor='';">
                     <td style="padding:8px;text-align:center;font-weight:600;color:#1565d8;">${esc(row.VERSAO || '—')}</td>
-                    <td style="padding:8px;text-align:center;">${esc(row.DATA || '—')}</td>
+                    <td style="padding:8px;text-align:center;">${esc(dataShow)}</td>
                     <td style="padding:8px;">${esc(row.AUTOR || '—')}</td>
                     <td style="padding:8px;">${esc(row.ALTERACAO || '—')}${!hasQuoteId ? ' <span style="color:#999;font-size:10px;">(sem dados para carregar)</span>' : ''}</td>
                     <td class="version-file-cell" style="padding:8px;text-align:center;vertical-align:middle;width:1%;white-space:nowrap;">${renderVersionProposalFileCell(fileMeta)}</td>
@@ -1342,12 +1264,6 @@
                   });
                 });
               }, 100);
-              
-              // Renderizar campo de alteração
-              if (wrapAlteracao) {
-                wrapAlteracao.innerHTML = renderAlteracaoField();
-                bindAlteracaoField();
-              }
             }
           } else {
             versionsContainer.innerHTML = '<p style="font-size:12px;color:#c62828;">Erro: função buildProposalControlRows não encontrada.</p>';
@@ -1421,18 +1337,6 @@
     if (elCnpjFaturamento) elCnpjFaturamento.textContent = cnpjDisplay;
     if (elCnpjEntrega) elCnpjEntrega.textContent = cnpjDisplay;
 
-    // Alteração / observações (revisão): mesmo bloco editável da etapa Versão
-    const wrapAlteracao = document.getElementById('proposal-alteracao-wrap');
-    if (wrapAlteracao) {
-      ensureAlteracaoState();
-      const t0 = document.getElementById('proposal-alteracao-step0');
-      if (t0 && !(String(window.CLIENT_OPTIONS.proposalAlteracao || '').trim()) && t0.value) {
-        window.CLIENT_OPTIONS.proposalAlteracao = t0.value;
-      }
-      wrapAlteracao.innerHTML = renderAlteracaoField();
-      bindAlteracaoField();
-    }
-
     // separa produtos e serviços
     const products = items.filter(x => !x.isService);
     const services = items.filter(x => !!x.isService);
@@ -1500,8 +1404,7 @@
       const isInputFocused = activeEl && (
         activeEl.id === 'proposal-objective' ||
         activeEl.id === 'proposal-pagamento' ||
-        activeEl.id === 'proposal-prazo-entrega' ||
-        activeEl.id === 'proposal-alteracao'
+        activeEl.id === 'proposal-prazo-entrega'
       );
       if (!isInputFocused) {
         if (typeof window.renderStep6Proposta === 'function') {

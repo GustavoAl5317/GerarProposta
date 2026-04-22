@@ -101,7 +101,8 @@ function getPoolConfig() {
 function formatDateTime(v) {
   if (v == null) return '';
   if (v instanceof Date) {
-    return v.toISOString().replace('T', ' ').slice(0, 19);
+    // ISO com Z: o cliente interpreta o instante corretamente (evita "dia -1" no Brasil).
+    return v.toISOString();
   }
   return String(v);
 }

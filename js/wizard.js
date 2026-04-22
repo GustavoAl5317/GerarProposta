@@ -2,9 +2,23 @@
 // Ajustado: o wizard NÃO fala mais sobre IE / isenção / cliente.
 // Quem cuida disso é SOMENTE o arquivo do cliente (step1-deal-client.js / cliente.js).
 
-/** Etapas marcadas como concluídas no stepper (verde) só ao avançar com «Próximo». */
+/** Etapas concluídas no stepper (verde) ao avançar com «Próximo» ou ao ir para frente no stepper. */
 function resetWizardStepperProgress() {
   window._wizardCompletedSteps = {};
+}
+
+function getWizardActiveSteps() {
+  const CO = window.CLIENT_OPTIONS || (typeof CLIENT_OPTIONS !== "undefined" ? CLIENT_OPTIONS : null) || {
+    hasProducts: true,
+    hasServices: true,
+  };
+  const wantProd = CO.hasProducts !== false;
+  const wantSvc = CO.hasServices !== false;
+  return [0, 1]
+    .concat([2])
+    .concat(wantProd || wantSvc ? [3] : [])
+    .concat([4])
+    .concat([6]);
 }
 
 function markWizardStepCompletedFromNavigation(stepNum) {
@@ -12,6 +26,17 @@ function markWizardStepCompletedFromNavigation(stepNum) {
   if (isNaN(n) || n < 0) return;
   window._wizardCompletedSteps = window._wizardCompletedSteps || {};
   window._wizardCompletedSteps[n] = true;
+}
+
+/** Marca as etapas de «from» até antes de «to» (ordem do wizard), equivalente a vários «Próximo». */
+function markForwardStepsUpToFromStepperClick(from, to) {
+  var a = getWizardActiveSteps();
+  var iF = a.indexOf(Number(from));
+  var iT = a.indexOf(Number(to));
+  if (iF < 0 || iT < 0 || iT <= iF) return;
+  for (var k = iF; k < iT; k++) {
+    markWizardStepCompletedFromNavigation(a[k]);
+  }
 }
 
 window.resetWizardStepperProgress = resetWizardStepperProgress;
@@ -69,11 +94,7 @@ function showStep(n){
   var STEP_IDS = window.WIZARD_STEP_IDS || [0, 1, 2, 3, 4, 6];
 
   // Steps ativos: 0 (versão), 1 (negócio), 2, 3, 4, 6 (revisão).
-  const activeSteps = [0, 1]
-    .concat([2])
-    .concat((wantProd || wantSvc) ? [3] : [])
-    .concat([4])
-    .concat([6]);
+  const activeSteps = getWizardActiveSteps();
 
   if (activeSteps.indexOf(n) === -1) {
     n = activeSteps[0];
@@ -163,6 +184,10 @@ function showStep(n){
     }
   }
   CURRENT_STEP = n;
+  // Espelha no window: outros módulos usam window.CURRENT_STEP (let em config.js não cria window.*).
+  try {
+    window.CURRENT_STEP = n;
+  } catch (e) {}
 
   if (n === 4) {
     clearStep4FieldErrors();
@@ -207,21 +232,13 @@ function bindWizardNav(){
     function goStepFromEl(el) {
       const stepNum = Number(el.getAttribute('data-step'));
       if (!isNaN(stepNum) && typeof showStep === 'function') {
-        // Verificar se o step está ativo antes de navegar
-        const CO = window.CLIENT_OPTIONS || CLIENT_OPTIONS || {
-          hasProducts: true,
-          hasServices: true
-        };
-        const wantProd = CO.hasProducts !== false;
-        const wantSvc = CO.hasServices !== false;
-        
-        const activeSteps = [0, 1, 2]
-          .concat((wantProd || wantSvc) ? [3] : [])
-          .concat([4, 6]);
-        
-        if (activeSteps.indexOf(stepNum) !== -1) {
-          showStep(stepNum);
+        const activeSteps = getWizardActiveSteps();
+        if (activeSteps.indexOf(stepNum) === -1) return;
+        // Mesmo efeito do «Próximo»: bolinhas verdes ao avançar (inclui salto 0→3 etc.).
+        if (typeof CURRENT_STEP === 'number' && !isNaN(CURRENT_STEP)) {
+          markForwardStepsUpToFromStepperClick(CURRENT_STEP, stepNum);
         }
+        showStep(stepNum);
       }
     }
 

@@ -52,10 +52,9 @@ function persist() {
 function formatDateTime(v) {
   if (v == null) return '';
   if (v instanceof Date) {
-    return v.toISOString().replace('T', ' ').slice(0, 19);
+    return v.toISOString();
   }
-  const s = String(v);
-  return s.includes('T') ? s.replace('T', ' ').slice(0, 19) : s.slice(0, 19);
+  return String(v);
 }
 
 function rowToApi(r) {

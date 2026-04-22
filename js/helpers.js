@@ -269,3 +269,31 @@ function prodDbg(msg, data) {
   else try { console.log('[PROD DEBUG]', msg, data); } catch (e) {}
 }
 window.prodDbg = prodDbg;
+
+/**
+ * Exibe data em dd/mm/aaaa (calendário em America/Sao_Paulo).
+ * - Apenas "YYYY-MM-DD" (sem hora) = dia civil, sem deslocar -1 por UTC.
+ * - Instantes ISO/UTC: formatados no fuso de São Paulo.
+ * - "YYYY-MM-DD HH:mm:ss" vindo de servidor como UTC (ex.: toISOString sem Z): trata como UTC.
+ */
+function formatDateDisplayBr(input) {
+  if (input == null) return "—";
+  const s0 = String(input).trim();
+  if (!s0) return "—";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s0)) {
+    const p = s0.split("-");
+    return p[2] + "/" + p[1] + "/" + p[0];
+  }
+  if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s0)) {
+    return s0;
+  }
+  let t;
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(s0)) {
+    t = new Date(s0.replace(" ", "T") + "Z");
+  } else {
+    t = new Date(s0);
+  }
+  if (isNaN(t.getTime())) return s0;
+  return t.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+}
+window.formatDateDisplayBr = formatDateDisplayBr;

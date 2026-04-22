@@ -90,13 +90,23 @@ function getProposalListAuthorDisplayName() {
   return "";
 }
 
-/** Data para campo tipo Date da lista (formatVersionListFieldsForSave completa hora se preciso). */
+/** Data para campo tipo Date da lista — calendário em America/Sao_Paulo (evita “um dia a menos” vs UTC). */
 function formatBitrixListDateYmd(d) {
   const x = d instanceof Date ? d : new Date(d);
-  const y = x.getFullYear();
-  const m = String(x.getMonth() + 1).padStart(2, "0");
-  const day = String(x.getDate()).padStart(2, "0");
-  return y + "-" + m + "-" + day;
+  if (isNaN(x.getTime())) {
+    const now = new Date();
+    return formatBitrixListDateYmd(now);
+  }
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(x);
+  const y = parts.find(function (p) { return p.type === "year"; });
+  const m = parts.find(function (p) { return p.type === "month"; });
+  const day = parts.find(function (p) { return p.type === "day"; });
+  return (y && y.value) + "-" + (m && m.value) + "-" + (day && day.value);
 }
 
 /* ------------------------------
@@ -2751,42 +2761,25 @@ async function buildProposalControlRows(elements) {
         }
       }
       
-      // Formata data para dd/mm/aaaa
+      // Formata data para dd/mm/aaaa (America/Sao_Paulo). Não usar new Date("YYYY-MM-DD") — no JS isso vira meia-noite UTC e o dia cai -1 no BR.
       let dataFormatada = "";
       if (dataStr) {
-        try {
-          // Tenta vários formatos de data
-          let date = null;
-          
-          // Formato YYYY-MM-DD ou YYYY-MM-DD HH:MM:SS
-          if (/^\d{4}-\d{2}-\d{2}/.test(dataStr)) {
-            date = new Date(dataStr);
-          }
-          // Formato DD/MM/YYYY
-          else if (/^\d{2}\/\d{2}\/\d{4}/.test(dataStr)) {
-            const parts = dataStr.split('/');
-            date = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
-          }
-          // Timestamp (número)
-          else if (/^\d+$/.test(dataStr)) {
-            date = new Date(parseInt(dataStr) * 1000); // Assume segundos, não milissegundos
-            if (isNaN(date.getTime())) {
-              date = new Date(parseInt(dataStr)); // Tenta como milissegundos
+        if (typeof window !== "undefined" && typeof window.formatDateDisplayBr === "function") {
+          dataFormatada = window.formatDateDisplayBr(dataStr);
+        } else {
+          const st = String(dataStr).trim();
+          if (/^\d{4}-\d{2}-\d{2}$/.test(st)) {
+            const p = st.split("-");
+            dataFormatada = p[2] + "/" + p[1] + "/" + p[0];
+          } else {
+            const t = new Date(st);
+            if (!isNaN(t.getTime())) {
+              dataFormatada = t.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
             }
           }
-          // Tenta new Date() padrão
-          else {
-            date = new Date(dataStr);
-          }
-          
-          if (date && !isNaN(date.getTime())) {
-            const day = String(date.getDate()).padStart(2, "0");
-            const month = String(date.getMonth() + 1).padStart(2, "0");
-            const year = date.getFullYear();
-            dataFormatada = `${day}/${month}/${year}`;
-          } else {
-          }
-        } catch (e) {
+        }
+        if (dataFormatada === "—" || !String(dataFormatada).trim()) {
+          dataFormatada = "";
         }
       }
 
