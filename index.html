@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-app-loading="1">
+<head>
+  <meta charset="UTF-8" />
+  <title>INTERATELL • Gerador de Propostas</title>
+  <!-- Evita FOUC: o bundle CSS chega via fetch+inject; sem isto a página aparece sem estilo por alguns ms. -->
+  <style>
+    html[data-app-loading="1"] body { visibility: hidden; }
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Obrigatório quando o app abre no domínio Bitrix: URL pública onde rodam index + css/ + js/ (ex.: ngrok). Em localhost pode ficar vazio. -->
+  <meta name="app-static-origin" content="https://sanjuana-reputable-tonisha.ngrok-free.dev" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://api.bitrix24.com/api/v1/"></script>
+
+  <!-- Loader: fetch com header ngrok; no Bitrix os assets vêm de app-static-origin (não do domínio bitrix24). -->
+  <script>
+  (function () {
+    function getStaticOrigin() {
+      if (typeof window.APP_STATIC_ORIGIN === 'string' && window.APP_STATIC_ORIGIN.trim()) {
+        return window.APP_STATIC_ORIGIN.trim().replace(/\/$/, '');
+      }
+      var m = document.querySelector('meta[name="app-static-origin"]');
+      var c = m && m.getAttribute('content');
+      if (c && String(c).trim()) return String(c).trim().replace(/\/$/, '');
+      try {
+        var h = location.hostname || '';
+        if (/^(localhost|127\.0\.0\.1)$/i.test(h)) return '';
+      } catch (e) {}
+      return '';
+    }
+
+    var STATIC_ORIGIN = getStaticOrigin();
+
+    function assetUrl(rel) {
+      rel = String(rel || '').replace(/^\//, '');
+      if (!STATIC_ORIGIN) return rel;
+      return STATIC_ORIGIN + '/' + rel;
+    }
+
+    var CSS_BUNDLE = 'interatell-bundle.css';
+    var JS_FILES = [
+      'js/config.js',
+      'js/flowTrace.js',
+      'js/versionApi.js',
+      'js/versionsStep.js',
+      'js/ui/dropdown.js',
+      'js/ui/popup.js',
+      'js/proposalDocxGenerator.js',
+      'js/helpers.js',
+      'js/state.js',
+      'js/lists.js',
+      'js/docs.js',
+      'js/revisaoFin.js',
+      'js/revisaoProd.js',
+      'js/fornecedor.js',
+      'js/deals.js',
+      'js/products.js',
+      'js/services.js',
+      'js/userPhones.js',
+      'js/ui/ux-enhancements.js',
+      'js/wizard.js',
+      'js/oc-automation.js',
+      'js/main.js',
+      'js/cliente.js'
+    ];
+
+    var FETCH_OPTS = {
+      mode: 'cors',
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: { 'ngrok-skip-browser-warning': '69420' }
+    };
+
+    function looksLikeHtml(text) {
+      var t = String(text || '').replace(/^\uFEFF/, '').trim();
+      return t.charAt(0) === '<';
+    }
+
+    /** Até 5 tentativas — ngrok free / cache do browser às vezes guarda HTML (interstitial/erro) na mesma URL. */
+    function fetchTextWithRetry(url, tries, bustCache) {
+      tries = tries || 5;
+      var u = url;
+      if (bustCache) {
+        u = url + (url.indexOf('?') >= 0 ? '&' : '?') + '__cb=' + Date.now();
+      }
+      return fetch(u, FETCH_OPTS).then(function (r) {
+        if (!r.ok) {
+          if (tries > 1) {
+            return new Promise(function (resolve, reject) {
+              setTimeout(function () {
+                fetchTextWithRetry(url, tries - 1, true).then(resolve, reject);
+              }, 400);
+            });
+          }
+          throw new Error(url + ' → HTTP ' + r.status);
+        }
+        return r.text();
+      }).then(function (text) {
+        if (looksLikeHtml(text)) {
+          if (tries > 1) {
+            return new Promise(function (resolve, reject) {
+              setTimeout(function () {
+                fetchTextWithRetry(url, tries - 1, true).then(resolve, reject);
+              }, 400);
+            });
+          }
+          throw new Error(url + ': veio HTML (ngrok/proxy/404), não o arquivo.');
+        }
+        return text;
+      });
+    }
+
+    function chain(arr, fn) {
+      return arr.reduce(function (p, item) {
+        return p.then(function () { return fn(item); });
+      }, Promise.resolve());
+    }
+
+    function showLoadError(err) {
+      console.error('[loader]', err);
+      try {
+        document.documentElement.removeAttribute('data-app-loading');
+      } catch (e) {}
+      var msg = (err && err.message) ? String(err.message) : String(err);
+      var box = document.getElementById('deal-list');
+      var bar = document.getElementById('status-bar');
+      var hint = '';
+      try {
+        if (/bitrix24\.com/i.test(location.hostname || '') && !STATIC_ORIGIN) {
+          hint = 'No Bitrix, defina &lt;meta name="app-static-origin" content="https://SEU-TUNEL"&gt; (mesma URL do npm start / ngrok). ';
+        }
+      } catch (e) {}
+      var html = '<div style="padding:14px;color:#b91c1c;font:13px/1.4 system-ui;max-width:420px;">' +
+        '<strong>Falha ao carregar o app</strong><br>' + msg +
+        '<br><small style="color:#64748b;margin-top:8px;display:block;">' + hint +
+        'Atualize o meta se mudou o ngrok; o servidor precisa aceitar CORS (já ativo no Express).</small></div>';
+      if (box) box.innerHTML = html;
+      if (bar) bar.innerText = 'Erro ao carregar scripts — veja a lista à esquerda.';
+    }
+
+    try {
+      if (/bitrix24\.com/i.test(location.hostname || '') && !STATIC_ORIGIN) {
+        showLoadError(new Error('Defina app-static-origin (URL do tunel onde está o app).'));
+        return;
+      }
+    } catch (e) {}
+
+    fetch(assetUrl('health'), FETCH_OPTS).catch(function () {});
+
+    fetchTextWithRetry(assetUrl(CSS_BUNDLE))
+      .then(function (text) {
+        var el = document.createElement('style');
+        el.setAttribute('data-href', CSS_BUNDLE);
+        el.textContent = text;
+        document.head.appendChild(el);
+        try {
+          document.documentElement.removeAttribute('data-app-loading');
+        } catch (e) {}
+      })
+      .then(function () {
+        var cfgUrl = assetUrl('api/panel/config');
+        return fetch(cfgUrl, Object.assign({}, FETCH_OPTS, { headers: { Accept: 'application/json' } }))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; })
+          .then(function (cfg) {
+            if (cfg && cfg.productStep && typeof cfg.productStep === 'object') {
+              window.PRODUCT_LOGIC_CONFIG = cfg.productStep;
+              if (typeof cfg.productStep.excludeServicesFromProductTable === 'boolean') {
+                window.EXCLUDE_SERVICES = cfg.productStep.excludeServicesFromProductTable;
+              }
+            }
+          });
+      })
+      .then(function () {
+        return chain(JS_FILES, function (f) {
+          var abs = assetUrl(f);
+          return fetchTextWithRetry(abs).then(function (text) {
+            var s = document.createElement('script');
+            s.textContent = text + '\n//# sourceURL=' + abs;
+            document.head.appendChild(s);
+          });
+        });
+      })
+      .then(function () {
+        window.__appScriptsLoaded = true;
+        document.dispatchEvent(new Event('app:ready'));
+      })
+      .catch(showLoadError);
+  })();
+  </script>
+</head>
+<body>
+
+<!-- ===================== -->
+<!-- SIDEBAR (ESQUERDA) -->
+<!-- ===================== -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="app-title">INTERATELL • Gerador de Propostas</div>
+    <div class="user-box" id="user-info">Carregando usuário...</div>
+
+    <div class="search-box">
+      <input id="search-deal" class="input" placeholder="Buscar negócio..." />
+      <button class="btn" id="btn-search">OK</button>
+    </div>
+  </div>
+
+  <div class="deal-list" id="deal-list">Carregando negócios...</div>
+</div>
+
+<!-- ===================== -->
+<!-- CONTEÚDO (DIREITA) -->
+<!-- ===================== -->
+<div class="content">
+
+  <div class="content-header">
+    <div class="top-line">
+      <div class="top-left">
+        <button id="sidebar-toggle" class="sidebar-toggle" title="Mostrar/ocultar painel">☰</button>
+        <h2>Gerador de Propostas</h2>
+      </div>
+      <div class="status-bar" id="status-bar">
+        Selecione um negócio na lista à esquerda para começar.
+      </div>
+    </div>
+
+    <div class="sticky-proposal-summary" id="sticky-proposal-summary" aria-live="polite">
+      <div class="sticky-proposal-summary__item"><span>Negócio</span> <strong id="sticky-sum-deal">—</strong></div>
+      <span class="sticky-proposal-summary__sep" aria-hidden="true"></span>
+      <div class="sticky-proposal-summary__item"><span>Itens</span> <strong id="sticky-sum-items">0</strong></div>
+      <span class="sticky-proposal-summary__sep" aria-hidden="true"></span>
+      <div class="sticky-proposal-summary__item"><span>Total (BRL)</span> <strong id="sticky-sum-total">—</strong></div>
+    </div>
+
+    <!-- STEPPER -->
+    <div class="stepper-wrap">
+      <nav class="stepper" id="stepper" aria-label="Etapas da proposta">
+      <div class="step" data-step="0" role="button" tabindex="0" aria-label="Passo 1: Versão"><div class="dot">1</div><div>Versão</div></div>
+      <div class="step" data-step="1" role="button" tabindex="0" aria-label="Passo 2: Negócio"><div class="dot">2</div><div>Negócio</div></div>
+      <div class="step" data-step="2" role="button" tabindex="0" aria-label="Passo 3: Cliente"><div class="dot">3</div><div>Cliente</div></div>
+      <div class="step step-products" data-step="3" role="button" tabindex="0" aria-label="Passo 4: Produtos e Serviços"><div class="dot">4</div><div>Produtos / Serviços</div></div>
+      <div class="step" data-step="4" role="button" tabindex="0" aria-label="Passo 5: Prazos"><div class="dot">5</div><div>Prazos</div></div>
+      <div class="step" data-step="6" role="button" tabindex="0" aria-label="Passo 6: Revisão"><div class="dot">6</div><div>Revisão</div></div>
+      </nav>
+    </div>
+  </div>
+
+  <div class="content-body">
+  <!-- ===================== -->
+  <!-- STEP 0 — VERSÕES -->
+  <!-- ===================== -->
+  <div class="section step-hidden" id="step-0">
+    <div class="section-title">Versões da proposta</div>
+    <p class="section-subtitle versions-step-lead">
+      Histórico deste negócio no servidor. PDF e Word ficam disponíveis para download após você <strong>gerar a proposta</strong> na etapa Revisão (arquivos em <code>backend/output</code>).
+    </p>
+
+    <div class="versions-step-alteracao" id="versions-step-alteracao-wrap">
+      <div class="versions-step-alteracao__head">
+        <span class="versions-step-alteracao__icon" aria-hidden="true">📝</span>
+        <div>
+          <div class="versions-step-alteracao__title">Alteração desta versão</div>
+          <p class="versions-step-alteracao__hint">
+            Descreva o que mudou em relação à versão anterior. Este texto <strong>entra no documento</strong> (tabela de versionamento) e na linha nova do controle de versões.
+          </p>
+        </div>
+      </div>
+      <label class="versions-step-alteracao__label" for="proposal-alteracao-step0">Texto da alteração</label>
+      <textarea
+        id="proposal-alteracao-step0"
+        class="versions-step-alteracao__textarea"
+        name="proposalAlteracaoVersao"
+        rows="2"
+        maxlength="4000"
+        placeholder="Ex.: Inclusão de licenças adicionais; ajuste de prazo de entrega; correção de dados fiscais…"
+        autocomplete="off"
+      ></textarea>
+    </div>
+
+    <div id="versions-step-root" class="versions-step-root" aria-live="polite"></div>
+    <div class="wizard-nav">
+      <button class="btn btn-ghost" type="button" disabled aria-disabled="true">◀ Voltar</button>
+      <button class="btn btn-next" type="button" data-next="1">Próximo ▶</button>
+    </div>
+  </div>
+
+  <!-- ===================== -->
+  <!-- STEP 1 -->
+  <!-- ===================== -->
+  <div class="section step-hidden" id="step-1">
+    <div class="section-title">Dados do negócio</div>
+
+    <div class="grid2">
+      <div class="field"><div class="label">Título</div><div class="value" id="deal-title">—</div></div>
+      <div class="field"><div class="label">ID</div><div class="value" id="deal-id">—</div></div>
+      <div class="field"><div class="label">Valor</div><div class="value" id="deal-opportunity">—</div></div>
+      <div class="field"><div class="label">Empresa</div><div class="value" id="deal-company">—</div></div>
+    </div>
+
+    <div id="proposal-objective-wrap-step1" class="mt-20"></div>
+
+    <div class="wizard-nav">
+      <button class="btn btn-ghost btn-prev" type="button" data-prev="0">◀ Voltar</button>
+      <button class="btn btn-next" type="button" data-next="2">Próximo ▶</button>
+    </div>
+  </div>
+
+  <!-- ===================== -->
+  <!-- STEP 2 - CLIENTE -->
+  <!-- ===================== -->
+  <div class="section step-hidden" id="step-2">
+    <div class="section-title">Cliente</div>
+
+    <!-- CLIENTE -->
+    <div class="section-subtitle section-subtitle--heading">📋 Dados do Cliente</div>
+    <div class="section-subtitle">
+      Dados carregados automaticamente da Empresa e do Contato no CRM.
+    </div>
+
+    <div class="grid2">
+      <div class="field"><div class="label">Razão Social</div><div class="value" id="cli-empresa-razao">—</div></div>
+      <div class="field"><div class="label">CNPJ</div><div class="value" id="cli-empresa-cnpj">—</div></div>
+    </div>
+
+    <div class="grid2 mt-20">
+      <div class="field"><div class="label">IE</div><div class="value" id="cli-empresa-ie">—</div></div>
+      <div class="field"><div class="label">Isenção ICMS</div><div class="value" id="cli-isento">—</div></div>
+    </div>
+
+    <div class="grid2 mt-20">
+      <div class="field"><div class="label">Contato Empresa</div><div class="value" id="cli-contato-empresa">—</div></div>
+    </div>
+
+    <div class="wizard-nav">
+      <button class="btn btn-ghost btn-prev" data-prev="1">◀ Voltar</button>
+      <button class="btn btn-next" data-next="3">Próximo ▶</button>
+    </div>
+  </div>
+
+  <!-- ===================== -->
+  <!-- STEP 3 - PRODUTOS / SERVIÇOS -->
+  <!-- ===================== -->
+  <div class="section step-hidden" id="step-3">
+    <div class="section-title">Produtos / Serviços</div>
+    <div class="section-subtitle hint-enhanced">
+      Selecione os produtos e serviços. O tipo de cada item vem do cadastro no Bitrix24.
+    </div>
+
+    <div class="compact-toggle-wrap">
+      <label><input type="checkbox" id="toggle-compact-tables" /> Modo compacto (telas pequenas — oculta algumas colunas)</label>
+    </div>
+
+    <!-- ========== PRODUTOS ========== -->
+    <div class="step3-items-block step3-items-block--products mb-20">
+      <div class="step3-items-block__header">
+        <div class="section-subtitle section-subtitle--heading">📦 Produtos / Serviços de Terceiros</div>
+        <p class="hint step3-items-block__hint">Itens do negócio (hardware, software, licenças e serviços de terceiros). Use o filtro para localizar.</p>
+      </div>
+      <div class="search-row step3-items-block__search">
+        <input id="product-search" class="form-input" placeholder="Filtrar itens do negócio...">
+        <button class="btn-secondary" id="btn-load-products" style="display:none" aria-hidden="true" tabindex="-1">🔎 Buscar</button>
+      </div>
+      <div id="product-container" class="step3-items-block__body">—</div>
+    </div>
+
+    <!-- ========== SERVIÇOS ========== -->
+    <div class="step3-items-block step3-items-block--services mt-24">
+      <div class="step3-items-block__header">
+        <div class="section-subtitle section-subtitle--heading">🔧 Serviços Interatell</div>
+        <p class="hint step3-items-block__hint">Linhas classificadas como serviço Interatell no cadastro.</p>
+      </div>
+      <div class="search-row step3-items-block__search">
+        <input id="service-search" class="form-input" placeholder="Buscar serviço...">
+        <button class="btn-secondary" id="btn-load-services">🔎 Buscar</button>
+      </div>
+      <div id="service-catalog-container" class="step3-items-block__body"></div>
+    </div>
+
+    <div class="step3-items-block step3-items-block--specs mt-24">
+      <div class="step3-items-block__header">
+        <div class="section-subtitle section-subtitle--heading">Especificações finais por item (automático)</div>
+        <p class="hint step3-items-block__hint">Tipo e local de faturamento são calculados automaticamente a partir dos itens selecionados.</p>
+      </div>
+      <div id="final-specs-container" class="step3-items-block__body"></div>
+    </div>
+
+    <div class="wizard-nav">
+      <button class="btn btn-ghost btn-prev" data-prev="2">◀ Voltar</button>
+      <button class="btn btn-next" data-next="4">Próximo ▶</button>
+    </div>
+  </div>
+
+  <!-- ===================== -->
+  <!-- STEP 4 - PRAZOS -->
+  <!-- ===================== -->
+  <div class="section step-hidden" id="step-4">
+    <div class="section-title">Prazos</div>
+    <div class="section-subtitle">
+      Informe a forma de pagamento e o prazo de entrega.
+    </div>
+
+    <div id="proposal-pagamento-wrap"></div>
+    <div id="proposal-prazo-entrega-wrap"></div>
+
+    <div class="wizard-nav">
+      <button class="btn btn-ghost btn-prev" data-prev="3">◀ Voltar</button>
+      <button class="btn btn-next" data-next="6">Próximo ▶</button>
+    </div>
+  </div>
+
+
+  <!-- ===================== -->
+  <!-- STEP 6 - REVISÃO -->
+  <!-- ===================== -->
+  <div class="section step-hidden" id="step-6">
+    <div class="section-title">Revisão</div>
+    <div class="section-subtitle">
+      Revisão final da proposta. Confira todos os dados abaixo. Para ajustes, volte aos passos anteriores.
+    </div>
+
+    <div class="section-subtitle section-subtitle--heading">Negócio</div>
+    <div class="grid2">
+      <div class="field">
+        <div class="label">Negócio</div>
+        <div class="value" id="rev-deal">—</div>
+      </div>
+      <div class="field">
+        <div class="label">Valor Total</div>
+        <div class="value" id="rev-deal-value">—</div>
+      </div>
+    </div>
+    <div class="mt-12" style="margin-top:12px;">
+      <button type="button" class="btn-secondary" id="btn-open-deal-card" onclick="if(typeof openSelectedDealCard==='function')openSelectedDealCard();">
+        Abrir card do negócio no Bitrix24
+      </button>
+    </div>
+
+    <div class="section-subtitle section-subtitle--heading">Cliente / Fiscal</div>
+    <div class="grid2">
+      <div class="field">
+        <div class="label">Empresa</div>
+        <div class="value" id="rev-cliente">—</div>
+      </div>
+    </div>
+
+    <div class="grid2 mt-20">
+      <div class="field">
+        <div class="label">Isenção de ICMS</div>
+        <div class="value" id="rev-isencao">—</div>
+      </div>
+      <div class="field">
+        <div class="label">Escopo</div>
+        <div class="value">Produtos + Serviços</div>
+      </div>
+    </div>
+
+    <div class="section-subtitle section-subtitle--heading">Itens da proposta (produtos e serviços)</div>
+    <p class="hint">
+      Tipos e locais de faturamento foram definidos automaticamente nas etapas anteriores.
+    </p>
+
+    <div id="final-specs-review" class="mt-20"></div>
+
+    <div class="section-subtitle section-subtitle--heading">Totais</div>
+    <div class="grid2">
+      <div class="field">
+        <div class="label">Total (BRL)</div>
+        <div class="value" id="rev-total-brl">—</div>
+      </div>
+    </div>
+
+    <div class="section-subtitle section-subtitle--heading">Prazos</div>
+    <div class="grid2">
+      <div class="field">
+        <div class="label">Forma de Pagamento</div>
+        <div class="value" id="rev-pagamento">—</div>
+      </div>
+      <div class="field">
+        <div class="label">Prazo de Entrega</div>
+        <div class="value" id="rev-prazo-entrega">—</div>
+      </div>
+    </div>
+    <div class="grid2 mt-20">
+      <div class="field">
+        <div class="label">CNPJ de Faturamento</div>
+        <div class="value" id="rev-cnpj-faturamento">—</div>
+      </div>
+      <div class="field">
+        <div class="label">CNPJ de Entrega</div>
+        <div class="value" id="rev-cnpj-entrega">—</div>
+      </div>
+    </div>
+
+    <div class="section-subtitle section-subtitle--heading">Alteração / observações</div>
+    <p class="hint">Opcional — usado ao gerar a proposta (texto de alteração).</p>
+    <div id="proposal-alteracao-wrap" class="mt-20"></div>
+
+    <button type="button" class="btn btn-generate--idle mt-step6-actions" id="btn-generate" aria-busy="false">
+      🚀 Gerar proposta
+    </button>
+    <p class="hint hint-enhanced mt-hint-below-generate" id="proposal-download-hint" style="display:none;" aria-live="polite"></p>
+
+    <div id="proposal-gen-progress" class="proposal-gen-progress proposal-gen-progress--hidden" role="status" aria-live="polite" aria-busy="false">
+      <p class="proposal-gen-progress__label" id="proposal-gen-progress-label"></p>
+      <div class="proposal-gen-progress__track" aria-hidden="true">
+        <div class="proposal-gen-progress__fill" id="proposal-gen-progress-fill"></div>
+      </div>
+      <ol class="proposal-gen-progress__steps">
+        <li data-phase="crm"><span class="proposal-gen-progress__num">1</span> Proposta no CRM</li>
+        <li data-phase="list"><span class="proposal-gen-progress__num">2</span> Lista e itens</li>
+        <li data-phase="docx"><span class="proposal-gen-progress__num">3</span> Documento DOCX</li>
+        <li data-phase="done"><span class="proposal-gen-progress__num">4</span> Download e anexo</li>
+      </ol>
+    </div>
+
+    <div id="quote-result" class="quote-result"></div>
+
+    <div class="wizard-nav">
+      <button class="btn btn-ghost btn-prev" data-prev="4">◀ Voltar</button>
+    </div>
+  </div>
+
+  </div><!-- /content-body -->
+</div><!-- /content -->
+
+<div id="sidebar-overlay" class="sidebar-overlay" onclick="document.body.classList.remove('sidebar-open')"></div>
+
+<div id="review-modal" class="modal-overlay" style="display:none;">
+  <div class="modal-card">
+    <div class="modal-header">
+      <strong>Revisão dos itens</strong>
+      <button type="button" onclick="closeReviewModal()" aria-label="Fechar">✕</button>
+    </div>
+    <div id="review-modal-body" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast-host" aria-live="polite" aria-relevant="additions"></div>
+
+<script>
+// Sidebar toggle (não precisa dos scripts externos — roda logo após o DOM estar pronto)
+document.addEventListener('DOMContentLoaded', function () {
+  const sidebarToggle = document.getElementById('sidebar-toggle');
+  if (sidebarToggle) {
+    if (window.innerWidth < 1050) {
+      document.body.classList.add('sidebar-collapsed');
+    }
+    sidebarToggle.addEventListener('click', function () {
+      document.body.classList.toggle('sidebar-collapsed');
+      document.body.classList.remove('sidebar-open');
+    });
+  }
+});
+
+// Init principal — aguarda os scripts externos carregarem (app:ready)
+document.addEventListener('app:ready', function () {
+  function renderByStep(step) {
+    if (step === '0' && typeof window.renderVersionsStep === 'function') {
+      window.renderVersionsStep();
+    }
+    if (step === '3') {
+      if (typeof window.loadProducts === 'function') window.loadProducts(true);
+      if (typeof renderFinalSpecsTab === 'function') renderFinalSpecsTab();
+    }
+    if (step === '4' && typeof window.renderStep4Prazos === 'function') {
+      window.renderStep4Prazos();
+    }
+    if (step === '6') {
+      if (window.COMPANY_DATA && typeof window.prefillClientOptionsFromCompany === 'function') {
+        window.prefillClientOptionsFromCompany(window.COMPANY_DATA);
+      }
+      if (typeof window.renderStep6Proposta === 'function') {
+        window.renderStep6Proposta();
+      } else if (typeof window.renderStep5FinalReview === 'function') {
+        window.renderStep5FinalReview();
+      } else if (typeof window.renderFinalSpecsReview === 'function') {
+        window.renderFinalSpecsReview();
+      }
+    }
+  }
+
+  document.querySelectorAll('.btn-next').forEach(function (btn) {
+    btn.addEventListener('click', function () { renderByStep(btn.dataset.next); });
+  });
+  document.querySelectorAll('.btn-prev').forEach(function (btn) {
+    btn.addEventListener('click', function () { renderByStep(btn.dataset.prev); });
+  });
+});
+</script>
+
+</body>
+</html>

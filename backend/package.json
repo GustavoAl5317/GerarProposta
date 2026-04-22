@@ -1,0 +1,23 @@
+{
+  "name": "proposta-interatell",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wizard de propostas — frontend + API de versões (SQLite ou Supabase) + gerador DOCX/PDF",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "angular-expressions": "^1.5.1",
+    "axios": "^1.6.2",
+    "cors": "^2.8.5",
+    "docxtemplater": "^3.42.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "mammoth": "^1.8.0",
+    "pg": "^8.13.1",
+    "pizzip": "^3.1.4",
+    "puppeteer-core": "^22.0.0",
+    "sql.js": "^1.11.0"
+  }
+}

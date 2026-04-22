@@ -1,0 +1,60 @@
+{
+  "proposalNumber": "PROP-2026-003",
+  "companyName": "Cliente Só Serviços Ltda",
+  "companyDocument": "55.666.777/0001-88",
+  "companyAddress": "Rua dos Serviços, 200 - São Paulo/SP",
+  "business": "Consultoria",
+  "companyContact": "Carla Mendes",
+  "responsible": "Bruno Ferreira",
+  "responsibleEmail": "bruno@cliente.com",
+  "responsiblePhone": "(11) 44444-4444",
+  "responsibleExtension": "201",
+  "engineerName": "Lucas Souza",
+  "engineerEmail": "lucas@cliente.com",
+  "engineerPhone": "(11) 44444-4445",
+  "engineerExtension": "202",
+  "supervisorName": "Patricia Rocha",
+  "supervisorEmail": "patricia@cliente.com",
+  "supervisorPhone": "(11) 44444-4446",
+  "supervisorExtension": "203",
+  "versioning": [
+    {
+      "versionDate": "2026-03-18",
+      "version": "1.0",
+      "versionChange": "Versão inicial - apenas serviços"
+    }
+  ],
+  "services": [
+    {
+      "sku": "SRV-001",
+      "partNumber": "PN-SRV-001",
+      "description": "Consultoria de infraestrutura",
+      "qty": 1,
+      "unitPrice": 15000,
+      "billing": "30 dias",
+      "deliveryDeadline": "15 dias"
+    },
+    {
+      "sku": "SRV-002",
+      "partNumber": "PN-SRV-002",
+      "description": "Implantação e configuração",
+      "qty": 1,
+      "unitPrice": 8000,
+      "billing": "À vista",
+      "deliveryDeadline": "30 dias"
+    },
+    {
+      "sku": "SRV-003",
+      "partNumber": "PN-SRV-003",
+      "description": "Treinamento de usuários",
+      "qty": 2,
+      "unitPrice": 2500,
+      "billing": "15 dias",
+      "deliveryDeadline": "45 dias"
+    }
+  ],
+  "objective": "Prestação de serviços de TI",
+  "paymentMethod": "Boleto em 3 parcelas",
+  "deliveryAddress": "Rua dos Serviços, 200 - São Paulo/SP",
+  "billingAddress": "Rua dos Serviços, 200 - São Paulo/SP"
+}

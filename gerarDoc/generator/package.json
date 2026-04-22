@@ -1,0 +1,4 @@
+{
+  "name": "proposta-generator-OBSOLETO",
+  "_note": "Este package.json não é mais usado. O gerador foi integrado ao backend/. Rode npm start na pasta backend/."
+}

@@ -1,0 +1,67 @@
+{
+    "proposalNumber": "PROP-2026-001",
+    "companyName": "Empresa Teste Ltda",
+    "companyDocument": "12.345.678/0001-99",
+    "companyAddress": "Av. Paulista, 1000 - São Paulo/SP",
+    "business": "Tecnologia",
+    "companyContact": "João Silva",
+    "responsible": "Maria Santos",
+    "responsibleEmail": "maria@empresa.com",
+    "responsiblePhone": "(11) 99999-9999",
+    "responsibleExtension": "123",
+    "engineerName": "Carlos Engenheiro",
+    "engineerEmail": "carlos@empresa.com",
+    "engineerPhone": "(11) 98888-8888",
+    "engineerExtension": "456",
+    "supervisorName": "Ana Supervisor",
+    "supervisorEmail": "ana@empresa.com",
+    "supervisorPhone": "(11) 97777-7777",
+    "supervisorExtension": "789",
+    "versioning": [
+      {
+        "versionDate": "2026-03-18",
+        "version": "1.0",
+        "versionChange": "Versão inicial"
+      },
+      {
+        "versionDate": "2026-03-18",
+        "version": "1.0",
+        "versionChange": "Versão inicial"
+      }
+    ],
+    "products": [
+      {
+        "sku": "HW-001",
+        "partNumber": "PN-001",
+        "description": "Firewall Fortinet 100F",
+        "qty": 2,
+        "unitPrice": 10000,
+        "billing": "À vista",
+        "deliveryDeadline": "30 dias"
+      },
+      {
+        "sku": "SW-001",
+        "partNumber": "PN-002",
+        "description": "Switch Cisco 2960",
+        "qty": 1,
+        "unitPrice": 5000,
+        "deliveryDeadline": "15 dias"
+      }
+    ],
+    "services": [
+      {
+        "sku": "SRV-001",
+        "partNumber": "PN-SRV-001",
+        "description": "Implantação e configuração",
+        "qty": 1,
+        "unitPrice": 5000,
+        "billing": "30 dias",
+        "deliveryDeadline": "15 dias"
+      }
+    ],
+    "objective": "Modernização da infraestrutura de TI",
+    "paymentMethod": "Boleto em 3 parcelas",
+    "deliveryAddress": "Rua Exemplo, 123 - Centro - São Paulo/SP",
+    "billingAddress": "Rua Faturamento, 456 - São Paulo/SP"
+  }
+  

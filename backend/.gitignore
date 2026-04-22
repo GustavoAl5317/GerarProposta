@@ -1,0 +1,7 @@
+node_modules/
+.env
+*.log
+data/*.sqlite
+data/*.sqlite-*
+# Regras do passo produtos (painel /panel); opcional commitar padrão em outro ficheiro
+data/app-logic.json
