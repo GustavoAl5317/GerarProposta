@@ -2763,8 +2763,12 @@ function afterVersionLoaded(quoteId) {
       if (!field) {
         return true; // Campo não existe no DOM
       }
-      // Verificar se o campo foi realmente atualizado
-      const fieldValue = field.value || '';
+      if (id === "proposal-prazo-entrega") {
+        const n = Number(value);
+        const display = !isNaN(n) && n > 0 ? `${n} dia${n !== 1 ? "s" : ""}` : "—";
+        return (field.textContent || "").trim() !== display;
+      }
+      const fieldValue = field.value || "";
       const expectedValue = String(value).trim();
       return fieldValue !== expectedValue;
     });
@@ -2851,6 +2855,25 @@ function updateAllFormFieldsFromVersion() {
   
   // Função auxiliar para atualizar um campo
   function updateField(fieldId, value, logName) {
+    if (fieldId === "proposal-prazo-entrega") {
+      if (value === undefined || value === null || value === "") return false;
+      const n = Number(value);
+      window.CLIENT_OPTIONS.proposalPrazoEntrega = n;
+      const field = document.getElementById("proposal-prazo-entrega");
+      if (field) {
+        const ok = !isNaN(n) && n > 0;
+        const txt = ok ? `${n} dia${n !== 1 ? "s" : ""}` : "—";
+        if (field.tagName === "INPUT" || field.tagName === "TEXTAREA") {
+          field.value = String(value);
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+          field.dispatchEvent(new Event("change", { bubbles: true }));
+        } else {
+          field.textContent = txt;
+        }
+      }
+      return true;
+    }
+
     const field = document.getElementById(fieldId);
     if (!field) {
       return false;
@@ -2865,8 +2888,6 @@ function updateAllFormFieldsFromVersion() {
       // Também atualizar diretamente no CLIENT_OPTIONS se necessário
       if (fieldId === 'proposal-pagamento') {
         window.CLIENT_OPTIONS.proposalPagamento = String(value).trim();
-      } else if (fieldId === 'proposal-prazo-entrega') {
-        window.CLIENT_OPTIONS.proposalPrazoEntrega = Number(value);
       } else if (fieldId === 'proposal-cnpj-faturamento') {
         window.CLIENT_OPTIONS.proposalCnpjFaturamento = String(value).trim();
       } else if (fieldId === 'proposal-cnpj-entrega') {

@@ -43,7 +43,8 @@ function generateDocx(templateData, outputFileName, templatePath) {
 
   doc.render(sanitizeData(templateData));
 
-  const buf = doc.getZip().generate({ type: 'nodebuffer', compression: 'DEFLATE' });
+  // STORE: sem recompressão ZIP; DEFLATE pode alterar bytes e o LibreOffice “ajusta” mídias/posição.
+  const buf = doc.getZip().generate({ type: 'nodebuffer', compression: 'STORE' });
 
   const outputDir = config.paths.output;
   if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });

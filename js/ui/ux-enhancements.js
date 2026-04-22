@@ -120,7 +120,7 @@
         if (!deal || !deal.ID) m.push("Selecione um negócio.");
         if (!step3EffectivelyComplete(meta)) m.push("Inclua ao menos um produto ou serviço.");
         if (!pagamento) m.push("Forma de pagamento (etapa Prazos).");
-        if (!prazoOk) m.push("Prazo de entrega válido (etapa Prazos).");
+        if (!prazoOk) m.push("Prazo de entrega no Bitrix (negócio/cotação) — defina o campo e recarregue.");
         return m;
       },
     };

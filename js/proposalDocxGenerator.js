@@ -32,6 +32,16 @@
   }
 
   /**
+   * Prazo global para {deliveryDeadline} fora de loops — mesmo texto que nas linhas de produto/serviço (createDocumentWithProjectDocx / docs.js).
+   */
+  function formatPrazoEntregaRowStyle(values) {
+    if (!values) return "";
+    if (values.ufCrmPrazoDeEntrega == null || values.ufCrmPrazoDeEntrega === "") return "";
+    const v = String(values.ufCrmPrazoDeEntrega).trim();
+    return /dias?$/i.test(v) ? v : v + " dias";
+  }
+
+  /**
    * Texto seguro para exibição
    */
   function safeText(v) {
@@ -337,6 +347,7 @@
         values.proposalSupplierLabel ||
         values.ufCrmFornecedorLista ||
         "",
+      deliveryDeadline: formatPrazoEntregaRowStyle(values),
     };
 
     if (vrOk) {

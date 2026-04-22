@@ -1,0 +1,59 @@
+{
+  "proposalNumber": "PROP-2026-002",
+  "companyName": "Cliente Só Produtos Ltda",
+  "companyDocument": "11.222.333/0001-44",
+  "companyAddress": "Rua dos Produtos, 100 - São Paulo/SP",
+  "business": "Infraestrutura",
+  "companyContact": "Pedro Oliveira",
+  "responsible": "Ana Costa",
+  "responsibleEmail": "ana@cliente.com",
+  "responsiblePhone": "(11) 33333-3333",
+  "responsibleExtension": "101",
+  "engineerName": "Roberto Silva",
+  "engineerEmail": "roberto@cliente.com",
+  "engineerPhone": "(11) 33333-3334",
+  "engineerExtension": "102",
+  "supervisorName": "Fernanda Lima",
+  "supervisorEmail": "fernanda@cliente.com",
+  "supervisorPhone": "(11) 33333-3335",
+  "supervisorExtension": "103",
+  "versioning": [
+    {
+      "versionDate": "2026-03-18",
+      "version": "1.0",
+      "versionChange": "Versão inicial - apenas produtos"
+    }
+  ],
+  "products": [
+    {
+      "sku": "HW-001",
+      "partNumber": "PN-001",
+      "description": "Firewall Fortinet 100F",
+      "qty": 2,
+      "unitPrice": 10000,
+      "billing": "À vista",
+      "deliveryDeadline": "30 dias"
+    },
+    {
+      "sku": "SW-001",
+      "partNumber": "PN-002",
+      "description": "Switch Cisco 2960",
+      "qty": 1,
+      "unitPrice": 5000,
+      "deliveryDeadline": "15 dias"
+    },
+    {
+      "sku": "CAB-001",
+      "partNumber": "PN-003",
+      "description": "Cabo de rede Cat6 100m",
+      "qty": 5,
+      "unitPrice": 800,
+      "billing": "30 dias",
+      "deliveryDeadline": "7 dias"
+    }
+  ],
+  "objective": "Aquisição de equipamentos de rede",
+  "paymentMethod": "Boleto em 2 parcelas",
+  "deliveryAddress": "Rua dos Produtos, 100 - São Paulo/SP",
+  "billingAddress": "Rua dos Produtos, 100 - São Paulo/SP"
+}

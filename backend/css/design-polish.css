@@ -1,0 +1,344 @@
+/* ============================================================
+   Polish: tokens estendidos, tipografia do fluxo, estados UI,
+   barra de progresso da geração da proposta
+   ============================================================ */
+
+:root {
+  /* Espaçamento (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Escala tipográfica (conteúdo) */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
+
+  /* Foco acessível (alinha ao accent) */
+  --focus-ring: 2px solid var(--accent);
+  --focus-ring-offset: 2px;
+  --focus-ring-inset: inset 0 0 0 2px var(--accent);
+}
+
+/* ---------- Tipografia do app (wizard / conteúdo) ---------- */
+.content-body {
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--text);
+}
+
+.content-header .top-line h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: var(--leading-tight);
+  color: var(--text);
+  margin: 0;
+}
+
+.status-bar {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: var(--leading-tight);
+  color: var(--text);
+}
+
+.section-subtitle {
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--text-secondary);
+}
+
+.section-subtitle.section-subtitle--heading,
+.section-subtitle--heading {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-2);
+}
+
+.section-subtitle--heading:first-child {
+  margin-top: 0;
+}
+
+p.hint,
+.hint {
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--text-secondary);
+}
+
+p.hint.hint-enhanced,
+.hint.hint-enhanced {
+  color: var(--text-secondary);
+}
+
+/* ---------- Botões: disabled + focus consistente ---------- */
+.btn:disabled,
+.btn-secondary:disabled,
+.btn-next:disabled,
+.btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.btn:focus-visible,
+.btn-secondary:focus-visible,
+.btn-ghost:focus-visible,
+.btn-next:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* ---------- Inputs (área clara do wizard) ---------- */
+.form-input:focus-visible,
+.form-select:focus-visible,
+.text:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.form-input:disabled,
+.form-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--primary-soft);
+}
+
+/* Sidebar: input escuro mantém contraste */
+.sidebar .input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sidebar .btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+}
+
+/* ---------- Tabela produtos / serviços ---------- */
+.product-table tbody tr.product-row {
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.product-table tbody tr.product-row:hover td {
+  background-color: rgba(37, 99, 235, 0.04);
+}
+
+.row-toggle:focus-visible,
+.sidebar-toggle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Stepper: foco ---------- */
+.stepper .step:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+
+/* ---------- Área “Gerar proposta” ---------- */
+.mt-step6-actions {
+  margin-top: var(--space-6);
+}
+
+.mt-hint-below-generate {
+  margin-top: var(--space-3);
+}
+
+/* ---------- Resultado quote (sem inline styles) ---------- */
+#quote-result.quote-result {
+  margin-top: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  border: 1px solid var(--border-soft);
+  display: none;
+}
+
+#quote-result.quote-result.is-visible {
+  display: block;
+}
+
+#quote-result.quote-result--info {
+  background: var(--accent-soft);
+  color: var(--text);
+  border-color: rgba(37, 99, 235, 0.2);
+}
+
+#quote-result.quote-result--error {
+  background: var(--danger-soft);
+  color: #991b1b;
+  border-color: rgba(220, 38, 38, 0.25);
+}
+
+#quote-result.quote-result--success,
+#quote-result.quote-success {
+  background: var(--success-soft);
+  color: var(--text);
+  border-color: rgba(22, 163, 74, 0.25);
+}
+
+#quote-result .quote-result__lead {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  color: var(--text);
+}
+
+#quote-result.quote-result .quote-result__sub {
+  margin: 0 0 var(--space-4);
+}
+
+/* ---------- Progresso: geração da proposta ---------- */
+.proposal-gen-progress {
+  margin-top: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+.proposal-gen-progress--hidden {
+  display: none !important;
+}
+
+.proposal-gen-progress__label {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+  line-height: var(--leading-normal);
+}
+
+.proposal-gen-progress__track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border-soft);
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+}
+
+.proposal-gen-progress__fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%);
+  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.proposal-gen-progress--error .proposal-gen-progress__fill {
+  background: linear-gradient(90deg, #dc2626 0%, #f87171 100%);
+}
+
+.proposal-gen-progress__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.proposal-gen-progress__steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  line-height: var(--leading-tight);
+}
+
+.proposal-gen-progress__steps li span.proposal-gen-progress__num {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 800;
+  background: var(--border-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.proposal-gen-progress__steps li.is-active {
+  color: var(--text);
+}
+
+.proposal-gen-progress__steps li.is-active .proposal-gen-progress__num {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.proposal-gen-progress__steps li.is-done {
+  color: var(--success);
+}
+
+.proposal-gen-progress__steps li.is-done .proposal-gen-progress__num {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: rgba(22, 163, 74, 0.45);
+  font-size: 0;
+}
+
+.proposal-gen-progress__steps li.is-done .proposal-gen-progress__num::after {
+  content: "✓";
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.proposal-gen-progress--error .proposal-gen-progress__steps li.is-active .proposal-gen-progress__num {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger);
+  box-shadow: none;
+}
+
+@media (max-width: 520px) {
+  .proposal-gen-progress__steps {
+    grid-template-columns: 1fr;
+  }
+}

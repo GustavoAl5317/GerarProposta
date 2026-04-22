@@ -454,55 +454,31 @@
   function renderPrazoEntregaField() {
     ensurePrazoEntregaState();
     const value = window.CLIENT_OPTIONS.proposalPrazoEntrega;
-    const num = value !== undefined && value !== null && value !== '' ? String(value) : '';
+    const n = value !== undefined && value !== null && value !== '' ? Number(value) : NaN;
+    const display =
+      !isNaN(n) && n > 0
+        ? `${n} dia${n !== 1 ? 's' : ''}`
+        : '—';
 
     return `
       <div style="margin-top:16px;padding:16px;background:#f9fafb;border-radius:10px;border:1px solid #e5e7eb;">
         <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:#111827;display:flex;align-items:center;gap:6px;">
           <span>📅</span>
-          <span>Prazo de entrega (dias) <span style="color:#c62828;font-size:14px;">*</span></span>
+          <span>Prazo de entrega</span>
         </div>
-        <div id="wrap-proposal-prazo" style="border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;font-size:13px;background:#fff;max-width:220px;display:flex;align-items:center;gap:8px;">
-          <input type="number" min="1" step="1" id="proposal-prazo-entrega" inputmode="numeric"
-            style="width:100%;border:none;outline:none;background:transparent;font-size:13px;box-sizing:border-box;min-width:0;"
-            placeholder="Ex.: 30"
-            value="${esc(num)}" />
-          <span style="font-size:12px;color:#64748b;white-space:nowrap;">dias</span>
+        <div id="wrap-proposal-prazo" style="border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;font-size:13px;background:#f9fafb;max-width:320px;">
+          <div id="proposal-prazo-entrega" role="status" style="font-size:13px;color:#111827;">${esc(display)}</div>
         </div>
         <div id="err-proposal-prazo" class="field-error-msg" role="alert"></div>
         <div style="font-size:11px;color:#475569;margin-top:6px;">
-          Valor sugerido pelo card do negócio (UF_CRM_1775846443); ajuste se necessário.
+          Valor obtido do sistema (ex.: card do negócio UF_CRM_1775846443 ou cotação). Não é editável nesta tela.
         </div>
       </div>
     `;
   }
 
   function bindPrazoEntregaField() {
-    const el = document.getElementById('proposal-prazo-entrega');
-    if (!el) return;
-    const newEl = el.cloneNode(true);
-    el.parentNode.replaceChild(newEl, el);
-    newEl.addEventListener('input', function () {
-      ensurePrazoEntregaState();
-      const raw = String(this.value || '').trim();
-      const n = Number(raw.replace(',', '.'));
-      window.CLIENT_OPTIONS.proposalPrazoEntrega = raw === '' ? '' : (isNaN(n) ? raw : n);
-      this.style.borderColor = '';
-      var w = document.getElementById('wrap-proposal-prazo');
-      var er = document.getElementById('err-proposal-prazo');
-      if (w) w.classList.remove('proposal-field-wrap--error');
-      if (er) {
-        er.classList.remove('is-visible');
-        er.textContent = '';
-      }
-    });
-    newEl.addEventListener('blur', function () {
-      if (typeof window.emitAppChange === 'function') {
-        window.emitAppChange('review');
-      } else {
-        document.dispatchEvent(new CustomEvent('app:changed', { detail: { source: 'review' } }));
-      }
-    });
+    // Somente exibição; o prazo vem do Bitrix/CLIENT_OPTIONS.
   }
 
   function bindPagamentoField() {
@@ -1403,8 +1379,7 @@
       const activeEl = document.activeElement;
       const isInputFocused = activeEl && (
         activeEl.id === 'proposal-objective' ||
-        activeEl.id === 'proposal-pagamento' ||
-        activeEl.id === 'proposal-prazo-entrega'
+        activeEl.id === 'proposal-pagamento'
       );
       if (!isInputFocused) {
         if (typeof window.renderStep6Proposta === 'function') {

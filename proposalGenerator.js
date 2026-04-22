@@ -133,7 +133,7 @@ export async function generateProposalDocx(payload) {
 
   const buf = doc.getZip().generate({
     type: "nodebuffer",
-    compression: "DEFLATE",
+    compression: "STORE",
   });
 
   return buf;

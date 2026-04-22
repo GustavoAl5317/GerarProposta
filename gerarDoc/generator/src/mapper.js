@@ -300,6 +300,7 @@ export function mapBitrixToTemplate(rawData) {
     companyAddress: safeValue(rawData.companyAddress ?? rawData.enderecoEmpresa ?? rawData.endereco ?? company?.ADDRESS ?? ''),
     deliveryAddress: safeValue(rawData.deliveryAddress ?? rawData.enderecoEntrega ?? ''),
     billingAddress: safeValue(rawData.billingAddress ?? rawData.enderecoFaturamento ?? ''),
+    deliveryDeadline: safeValue(rawData.deliveryDeadline ?? rawData.prazoEntrega, ''),
   };
 }
 
@@ -374,6 +375,11 @@ export function mapPayloadToTemplate(payload) {
   const productsFormatted = products.map((item, i) => formatItem(item, i + 1)).filter((p) => p.code || p.description);
   const servicesFormatted = services.map((item, i) => formatItem(item, i + 1)).filter((s) => s.code || s.description);
 
+  const deliveryDeadlineFromFirstRow =
+    (productsFormatted[0] && String(productsFormatted[0].deliveryDeadline || '').trim()) ||
+    (servicesFormatted[0] && String(servicesFormatted[0].deliveryDeadline || '').trim()) ||
+    '';
+
   const productsTotal = products.reduce((sum, item) => {
     const qty = Number(item.qty ?? 1) || 1;
     const price = Number(item.unitPrice ?? 0) || 0;
@@ -427,6 +433,11 @@ export function mapPayloadToTemplate(payload) {
     ''
   );
 
+  const rootDeliveryDeadlineFromPayload = String(
+    safeValue(payload.deliveryDeadline ?? payload.delivery_deadline)
+  ).trim();
+  const rootDeliveryDeadline = rootDeliveryDeadlineFromPayload || deliveryDeadlineFromFirstRow;
+
   return {
     proposalNumber: safeValue(payload.proposalNumber, `PROP-${new Date().getFullYear()}-001`),
     companyName,
@@ -469,6 +480,7 @@ export function mapPayloadToTemplate(payload) {
     companyAddress: safeValue(payload.companyAddress ?? payload.enderecoEmpresa ?? payload.endereco, ''),
     deliveryAddress: safeValue(payload.deliveryAddress ?? payload.enderecoEntrega, ''),
     billingAddress: safeValue(payload.billingAddress ?? payload.enderecoFaturamento, ''),
+    deliveryDeadline: rootDeliveryDeadline,
   };
 }
 
@@ -514,6 +526,7 @@ export function getMockTemplateData(dealId = 123) {
     companyAddress: 'Av. Paulista, 1000 - São Paulo/SP',
     deliveryAddress: 'Rua Exemplo, 123 - São Paulo/SP',
     billingAddress: 'Rua Faturamento, 456 - São Paulo/SP',
+    deliveryDeadline: '30 dias',
   };
 }
 

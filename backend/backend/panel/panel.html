@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-panel-css-loading="1">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>INTERATELL • Regras — Produtos</title>
+  <style>html[data-panel-css-loading="1"] body { visibility: hidden; }</style>
+  <meta name="app-static-origin" content="" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+  (function () {
+    function getStaticOrigin() {
+      if (typeof window.APP_STATIC_ORIGIN === 'string' && window.APP_STATIC_ORIGIN.trim()) {
+        return window.APP_STATIC_ORIGIN.trim().replace(/\/$/, '');
+      }
+      var m = document.querySelector('meta[name="app-static-origin"]');
+      var c = m && m.getAttribute('content');
+      if (c && String(c).trim()) return String(c).trim().replace(/\/$/, '');
+      try {
+        var h = location.hostname || '';
+        if (/^(localhost|127\.0\.0\.1)$/i.test(h)) return '';
+      } catch (e) {}
+      return '';
+    }
+    function assetUrl(rel) {
+      rel = String(rel || '').replace(/^\//, '');
+      if (!getStaticOrigin()) return rel;
+      return getStaticOrigin() + '/' + rel;
+    }
+    var FETCH_OPTS = { mode: 'cors', credentials: 'include', cache: 'no-store', headers: { 'ngrok-skip-browser-warning': '69420' } };
+    function looksLikeHtml(text) {
+      var t = String(text || '').replace(/^\uFEFF/, '').trim();
+      return t.charAt(0) === '<';
+    }
+    var ADMIN = [
+      'html,body.admin-config-page{min-height:100%;}body.admin-config-page{display:block;width:100%;margin:0;box-sizing:border-box;overflow-x:hidden;}',
+      '.admin-tight .section-title{font-size:14px;}',
+      '.admin-tight .section-subtitle,.admin-tight p.section-subtitle{margin-bottom:8px;}',
+      '.admin-lead{color:var(--muted);font-size:12px;margin:0 0 12px;max-width:56rem;line-height:1.4;}',
+      '.admin-config-shell{position:relative;z-index:1;width:100%;box-sizing:border-box;padding:10px 20px 28px;min-height:100vh;}',
+      '.admin-topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-bottom:8px;}',
+      '.admin-topbar h1{margin:0;font-family:var(--font-display);font-size:1rem;font-weight:800;letter-spacing:-.02em;background:linear-gradient(135deg,#0f172a 0%,#1e40af 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}',
+      '.admin-brief{font-size:11px;color:var(--muted);max-width:42rem;}',
+      '.admin-link-gerador{font-size:12px;font-weight:600;text-decoration:none;color:var(--accent);white-space:nowrap;}',
+      '.admin-link-gerador:hover{text-decoration:underline;}',
+      '.panel-comm{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;}',
+      '.panel-comm__hint{font-size:11px;color:var(--text-secondary);padding:8px 12px;margin:0;background:linear-gradient(90deg,rgba(37,99,235,.06),transparent);border-bottom:1px solid var(--border-soft);line-height:1.4;}',
+      '.panel-comm__table{table-layout:fixed;width:100%;max-width:100%;border-collapse:separate;border-spacing:0;font-size:13px;}',
+      '.panel-comm__table col.panel-comm__col--min{width:18%;min-width:0;}',
+      '.panel-comm__table col.panel-comm__col--max{width:18%;min-width:0;}',
+      '.panel-comm__table col.panel-comm__col--rate{width:58%;min-width:0;}',
+      '.panel-comm__table col.panel-comm__col--act{width:6%;min-width:2.75rem;}',
+      '.panel-comm__table thead th{text-align:right;padding:10px 12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary);background:linear-gradient(180deg,#f8fafc,#f1f5f9);border-bottom:1px solid var(--border);vertical-align:bottom;}',
+      '.panel-comm__table .col-n,.panel-comm__table .col-mid{text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle;}',
+      '.panel-comm__table thead th.col-act{text-align:center;background:linear-gradient(180deg,#f8fafc,#f1f5f9);}',
+      '.panel-comm__table tbody tr{border-bottom:1px solid var(--border-soft);transition:background .12s;}',
+      '.panel-comm__table tbody tr:last-child td{border-bottom:0;}',
+      '.panel-comm__table tbody tr:hover{background:rgba(37,99,235,.04);}',
+      '.panel-comm__table .cell-inp{display:block;width:100%;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border-soft, #e2e8f0);border-radius:6px;font-size:14px;font-family:inherit;font-variant-numeric:tabular-nums;text-align:right;background:#f8fafc;color:var(--text);transition:box-shadow .12s,background .12s,border-color .12s;}',
+      '.panel-comm__table .cell-inp:hover{background:#fff;border-color:var(--accent, #2563eb);}',
+      '.panel-comm__table .cell-inp:focus{outline:0;box-shadow:0 0 0 2px var(--accent, #2563eb);background:#fff;position:relative;z-index:1;}',
+      '.panel-comm__table .col-act{width:2.75rem;padding:4px;vertical-align:middle;text-align:center;}',
+      '.btn-comm-del{width:2rem;height:2rem;border-radius:var(--radius-md);border:1px solid var(--border-soft);background:#fff;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .12s;}',
+      '.btn-comm-del:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-soft);}',
+      '.btn-comm-add{margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-weight:600;}',
+      '.admin-inp{width:100%;padding:8px 10px;font-size:13px;border:1.5px solid var(--border-soft);border-radius:var(--radius-md);background:linear-gradient(180deg,#fff,#fafbfd);}',
+      '.admin-inp--locked{border-color:#b91c1c;background:var(--danger-soft);box-shadow:0 0 0 1px rgba(220,38,38,.12);}',
+      '.panel-key-box{border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;background:linear-gradient(180deg,rgba(255,255,255,.95),#f8fafc);}',
+      '.panel-key-box--warn{border-color:#f59e0b;background:var(--warning-soft, #fffbeb);}',
+      '.panel-key-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text);margin:0 0 8px;}',
+      '.panel-key-note{font-size:11px;color:var(--text-secondary);margin:0 0 10px;line-height:1.35;}',
+      '@keyframes adminShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}',
+      '.admin-shake{animation:adminShake .28s ease;}',
+      '.admin-toast{display:none;margin-top:10px;padding:8px 12px;border-radius:var(--radius-md);font-size:12.5px;font-weight:500;}',
+      '.admin-toast.on{display:block;}',
+      '.admin-toast.ok{background:var(--success-soft);border:1px solid rgba(22,163,74,.3);color:var(--success);}',
+      '.admin-toast.err{background:var(--danger-soft);border:1px solid rgba(220,38,38,.3);color:#b91c1c;}',
+      '.status-bar#barStatus{max-width:none;}',
+      /* Comissão: scroll horizontal (só se necessário) e cartões em ecrã pequeno */
+      '.panel-comm__scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;max-width:100%;}',
+      '@media (min-width:641px){.panel-comm__scroll{overflow-x:visible;}}',
+      '@media (max-width:640px){.panel-comm__table{min-width:0;table-layout:auto;display:block;}}',
+      '@media (max-width:640px){.panel-comm__table thead{display:none;}}',
+      '@media (max-width:640px){.panel-comm__table tbody,.panel-comm__table tr{display:block;width:100%;}}',
+      '@media (max-width:640px){.panel-comm__table tr{margin:0 0 10px;border:1px solid var(--border);border-radius:var(--radius-md);background:#fafbfc;overflow:hidden;}}',
+      '@media (max-width:640px){.panel-comm__table td{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border-soft);min-height:2.5rem;}}',
+      '@media (max-width:640px){.panel-comm__table tr td:last-child{border-bottom:0;}}',
+      '@media (max-width:640px){.panel-comm__table td::before{content:attr(data-label);font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--text-secondary);flex:0 0 38%;min-width:6.5rem;}}',
+      '@media (max-width:640px){.panel-comm__table .cell-inp{flex:1;min-width:0;text-align:right;}}',
+      '@media (max-width:640px){.panel-comm__table .col-act::before{content:"";flex:0;min-width:0;}}',
+      '@media (max-width:640px){.panel-comm__table .col-act{justify-content:flex-end;}}',
+      /* Entrada do painel */
+      '.panel-access{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:linear-gradient(160deg,#0f172a 0%,#1e3a5f 100%);color:#e2e8f0;}',
+      '.panel-access.on{display:flex;}',
+      '.panel-access__card{max-width:22rem;width:100%;background:#fff;border-radius:var(--radius-lg,12px);padding:20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.3);color:var(--text, #0f172a);}',
+      '.panel-access__title{margin:0 0 6px;font-size:1rem;font-weight:800;letter-spacing:-.02em;}',
+      '.panel-access__text{font-size:12px;color:var(--text-secondary, #64748b);line-height:1.4;margin:0 0 12px;}',
+      '.panel-access__err{min-height:1.2em;font-size:12px;color:#b91c1c;margin:6px 0 0;}',
+      '.panel-app--locked{min-height:100vh;}'
+    ].join('');
+    var CANDIDATES = ['interatell-bundle.css', 'api/panel/app.css'];
+    function failCss() {
+      var el = document.createElement('div');
+      el.style.cssText = 'padding:20px;font:13px/1.45 system-ui;';
+      el.innerHTML = '<p>CSS em falta — verifique a URL (meta app-static-origin como no index).</p>';
+      document.body.innerHTML = '';
+      document.body.appendChild(el);
+      document.documentElement.removeAttribute('data-panel-css-loading');
+    }
+    function tryUrl(i) {
+      if (i >= CANDIDATES.length) { failCss(); return; }
+      var u = assetUrl(CANDIDATES[i]);
+      fetch(u, FETCH_OPTS).then(function (r) { if (!r.ok) { tryUrl(i + 1); return null; } return r.text(); })
+        .then(function (t) {
+          if (t == null) return;
+          if (looksLikeHtml(t)) { tryUrl(i + 1); return; }
+          var s = document.createElement('style');
+          s.setAttribute('data-href', CANDIDATES[i]);
+          s.textContent = t + '\n' + ADMIN;
+          document.head.appendChild(s);
+          document.documentElement.removeAttribute('data-panel-css-loading');
+        }).catch(function () { tryUrl(i + 1); });
+    }
+    window.__assetUrl = assetUrl;
+    window.__panelFetchOpts = FETCH_OPTS;
+    tryUrl(0);
+  })();
+  </script>
+</head>
+<body class="admin-config-page admin-tight">
+  <div id="accessLayer" class="panel-access" aria-hidden="true">
+    <div class="panel-access__card">
+      <h2 class="panel-access__title">Entrar no painel</h2>
+      <p class="panel-access__text">Senha de <strong>acesso</strong> ao painel (definida no servidor como <code style="word-break:break-all">PANEL_ACCESS_KEY</code>). Isto é independente da chave de <strong>gravar</strong> no último passo.</p>
+      <div class="field" style="margin:0">
+        <div class="label" id="accessLabel">Senha de acesso</div>
+        <input class="admin-inp" type="password" id="accessKey" autocomplete="new-password" autocapitalize="off" spellcheck="false" />
+      </div>
+      <p class="panel-access__err" id="accessErr" role="alert"></p>
+      <button type="button" class="btn btn-next" id="accessSubmit" style="width:100%;margin-top:12px">Entrar</button>
+    </div>
+  </div>
+  <div class="admin-config-shell" id="panelApp" hidden>
+    <div class="admin-topbar content-header" style="margin-bottom:6px">
+      <div>
+        <h1>Regras — passo Produtos</h1>
+        <p class="admin-brief" id="barStatus">A carregar…</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button type="button" class="admin-link-gerador" id="accessLogout" style="display:none;background:none;border:0;cursor:pointer;padding:0;font:inherit">Sair do painel</button>
+        <a class="admin-link-gerador" href="/" id="linkGerador">Gerador</a>
+      </div>
+    </div>
+    <p class="admin-lead">Válido após <strong>gravar</strong>. No outro ecrã: passo <strong>Produtos</strong> ou <kbd>F5</kbd>.</p>
+
+    <div class="stepper-wrap" style="margin:10px 0 12px">
+      <nav class="stepper" id="panelStepper" aria-label="Passos" role="tablist">
+        <div class="step active" data-panel-step="0" role="button" tabindex="0"><div class="dot">1</div><div>Fator</div></div>
+        <div class="step" data-panel-step="1" role="button" tabindex="0"><div class="dot">2</div><div>EB</div></div>
+        <div class="step" data-panel-step="2" role="button" tabindex="0"><div class="dot">3</div><div>Comissão</div></div>
+        <div class="step" data-panel-step="3" role="button" tabindex="0"><div class="dot">4</div><div>Gravar</div></div>
+      </nav>
+    </div>
+
+    <div class="content-body">
+    <form id="f" onsubmit="return false;">
+
+      <div class="section" id="step-p0">
+        <div class="section-title" title="Preço = custo × fator; mínimo valida o campo.">Fator de venda</div>
+        <div class="grid2">
+          <div class="field">
+            <div class="label">Fator padrão</div>
+            <input class="admin-inp" type="number" id="defaultFactor" name="defaultFactor" step="0.001" min="0.01" required title="Sugestão venda / custo" />
+          </div>
+          <div class="field">
+            <div class="label">Fator mínimo</div>
+            <input class="admin-inp" type="number" id="minFactor" name="minFactor" step="0.001" min="0.01" required title="Não deixa o utilizador abaixo disto" />
+          </div>
+        </div>
+        <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin-top:12px;font-size:12px;color:var(--text-secondary);">
+          <input type="checkbox" id="excludeServicesFromProductTable" name="excludeServicesFromProductTable" style="width:18px;height:18px;accent-color:var(--accent);margin-top:2px;flex-shrink:0;" title="Grelha do passo produtos" />
+          <span>Ocultar SRV (serviço Interatell) na grelha de produtos</span>
+        </label>
+        <div class="wizard-nav" style="margin-top:16px">
+          <button type="button" class="btn btn-next" id="n0">Seguinte</button>
+        </div>
+      </div>
+
+      <div class="section step-hidden" id="step-p1">
+        <div class="section-title" title="0–1. Cliente isento (passo Cliente) usa a 1.ª; senão a 2.ª.">Participação EB (0–1)</div>
+        <div class="grid2">
+          <div class="field">
+            <div class="label">Se cliente isento (ICMS)</div>
+            <input class="admin-inp" type="number" id="ebRateIsento" name="ebRateIsento" step="0.0001" min="0" max="1" required />
+          </div>
+          <div class="field">
+            <div class="label">Se não isento</div>
+            <input class="admin-inp" type="number" id="ebRateNaoIsento" name="ebRateNaoIsento" step="0.0001" min="0" max="1" required />
+          </div>
+        </div>
+        <div class="wizard-nav" style="margin-top:16px">
+          <button type="button" class="btn btn-ghost" id="b1">Voltar</button>
+          <button type="button" class="btn btn-next" id="n1">Seguinte</button>
+        </div>
+      </div>
+
+      <div class="section step-hidden" id="step-p2">
+        <div class="section-title" title="Comissão = % da venda; a coluna «margem %» do Gerador vem de outro cálculo.">Comissão por faixa de margem</div>
+        <div class="panel-comm" id="bandTable">
+          <p class="panel-comm__hint">Na última linha, deixe <strong>Máx.</strong> vazio para contar tudo a partir do mínimo desse bocado.</p>
+          <div class="panel-comm__scroll">
+          <table class="panel-comm__table" role="grid" aria-label="Faixas de comissão">
+            <colgroup>
+              <col class="panel-comm__col--min" />
+              <col class="panel-comm__col--max" />
+              <col class="panel-comm__col--rate" />
+              <col class="panel-comm__col--act" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="col-mid col-n" title="Margem mínima (%)">Mín. %</th>
+                <th class="col-mid col-n" title="Margem máxima; vazio na última faixa">Máx. %</th>
+                <th class="col-n" title="Sobre o valor de venda">Comissão %</th>
+                <th class="col-act" aria-label="Ações"></th>
+              </tr>
+            </thead>
+            <tbody id="bandBody"></tbody>
+          </table>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-comm-add" id="addBand">+ Adicionar faixa</button>
+        <div class="wizard-nav" style="margin-top:16px">
+          <button type="button" class="btn btn-ghost" id="b2">Voltar</button>
+          <button type="button" class="btn btn-next" id="n2">Seguinte</button>
+        </div>
+      </div>
+
+      <div class="section step-hidden" id="step-p3">
+        <div class="section-title">Gravar (chave de escrita no servidor)</div>
+
+        <div id="keyBlock" class="panel-key-box" style="margin-bottom:10px">
+          <div class="panel-key-title" id="keyBlockTitle" style="display:none" aria-hidden="true">Gravação protegida</div>
+          <p class="panel-key-note" id="keyStatusNote">A carregar…</p>
+          <div class="field" style="margin:0">
+            <div class="label" id="keyLabel">Chave de gravar</div>
+            <input class="admin-inp" type="password" id="writeKey" name="writeKey" placeholder="PANEL_WRITE_KEY (só para gravar)" autocomplete="new-password" autocapitalize="off" spellcheck="false" />
+          </div>
+        </div>
+
+        <div id="msg" class="admin-toast" role="status" aria-live="assertive"></div>
+        <div class="wizard-nav" style="margin-top:14px">
+          <button type="button" class="btn btn-ghost" id="b3">Voltar</button>
+          <button type="button" class="btn btn-ghost" id="reload">Atualizar</button>
+          <button type="button" class="btn" id="panelSave">Gravar</button>
+        </div>
+      </div>
+    </form>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    function api(rel) {
+      return typeof window.__assetUrl === 'function' ? window.__assetUrl(rel) : '/' + String(rel).replace(/^\//, '');
+    }
+    var API = api('api/panel/config');
+    var API_META = api('api/panel/meta');
+    var API_LOGIN = api('api/panel/login');
+    var API_LOGOUT = api('api/panel/logout');
+    var API_ACCESS_STATUS = api('api/panel/access-status');
+    var fopts = window.__panelFetchOpts || { cache: 'no-store' };
+    function opt(x) { return Object.assign({}, fopts, x || {}); }
+    var PANEL_STEPS = 4;
+    var writeKeyRequired = false;
+    var accessKeyRequired = false;
+    var accessLayer = document.getElementById('accessLayer');
+    var accessKeyField = document.getElementById('accessKey');
+    var accessErr = document.getElementById('accessErr');
+    var accessSubmit = document.getElementById('accessSubmit');
+    var panelApp = document.getElementById('panelApp');
+    var accessLogout = document.getElementById('accessLogout');
+    var bandBody = document.getElementById('bandBody');
+    var msg = document.getElementById('msg');
+    var keyBlock = document.getElementById('keyBlock');
+    var keyStatusNote = document.getElementById('keyStatusNote');
+    var keyBlockTitle = document.getElementById('keyBlockTitle');
+    var keyLabel = document.getElementById('keyLabel');
+    var writeKeyInput = document.getElementById('writeKey');
+    var panelStep = 0;
+    var linkG = document.getElementById('linkGerador');
+    var h = (typeof location !== 'undefined' && location.origin) ? location.origin : '';
+    if (linkG && h) linkG.href = h + '/';
+
+    function onPanelUnlocked() {
+      if (panelApp) panelApp.removeAttribute('hidden');
+      if (accessLayer) {
+        accessLayer.classList.remove('on');
+        accessLayer.setAttribute('aria-hidden', 'true');
+      }
+      if (accessErr) accessErr.textContent = '';
+      if (accessKeyField) accessKeyField.value = '';
+    }
+
+    function showAccessGate(msg) {
+      if (panelApp) panelApp.setAttribute('hidden', '');
+      if (accessLayer) {
+        accessLayer.classList.add('on');
+        accessLayer.setAttribute('aria-hidden', 'false');
+      }
+      if (accessErr && msg) accessErr.textContent = msg;
+    }
+
+    function updateLogoutVis() {
+      if (accessLogout) accessLogout.style.display = accessKeyRequired ? 'inline' : 'none';
+    }
+
+    function setBar() {
+      var bar = document.getElementById('barStatus');
+      if (!bar) return;
+      if (accessKeyRequired && !writeKeyRequired) {
+        bar.textContent = 'Painel com senha de entrada. Gravar sem chave extra neste servidor.';
+        return;
+      }
+      if (accessKeyRequired && writeKeyRequired) {
+        bar.textContent = 'Entrada ao painel + chave PANEL_WRITE_KEY para gravar (passo 4).';
+        return;
+      }
+      bar.textContent = writeKeyRequired
+        ? 'PANEL_WRITE_KEY obrigatória no passo 4 (gravar).'
+        : 'Gravar aberto no servidor; use PANEL_WRITE_KEY em produção.';
+    }
+
+    function setAuthUi() {
+      if (!keyBlock || !keyStatusNote) return;
+      if (writeKeyRequired) {
+        keyBlock.classList.add('panel-key-box--warn');
+        if (keyBlockTitle) keyBlockTitle.style.display = 'block';
+        keyStatusNote.innerHTML =
+          'Gravação protegida. Cola a <strong>chave exata</strong> do ficheiro <code>.env</code> do servidor (<code>PANEL_WRITE_KEY</code>). Chave errada = pedido recusado, <strong>sem alterações</strong>.';
+        if (keyLabel) keyLabel.textContent = 'Chave (obrigatória)';
+        if (writeKeyInput) {
+          writeKeyInput.required = true;
+          writeKeyInput.classList.add('admin-inp--locked');
+          writeKeyInput.setAttribute('aria-required', 'true');
+        }
+      } else {
+        keyBlock.classList.remove('panel-key-box--warn');
+        if (keyBlockTitle) keyBlockTitle.style.display = 'none';
+        keyStatusNote.innerHTML =
+          'Neste servidor <strong>não</strong> há <code>PANEL_WRITE_KEY</code> no <code>.env</code> — a gravação é aberta. O campo abaixo fica vazio. Em produção, defina a chave e este texto passa a exigir o preenchimento.';
+        if (keyLabel) keyLabel.textContent = 'Chave (opcional, só se o servidor tiver PANEL_WRITE_KEY)';
+        if (writeKeyInput) {
+          writeKeyInput.required = false;
+          writeKeyInput.classList.remove('admin-inp--locked');
+          writeKeyInput.removeAttribute('aria-required');
+        }
+      }
+    }
+
+    function showMsg(text, ok) {
+      msg.className = 'admin-toast on ' + (ok ? 'ok' : 'err');
+      msg.textContent = text;
+    }
+    function clearMsg() {
+      msg.className = 'admin-toast';
+      msg.textContent = '';
+    }
+
+    function setPanelStep(n) {
+      if (n < 0) n = 0;
+      if (n >= PANEL_STEPS) n = PANEL_STEPS - 1;
+      panelStep = n;
+      for (var i = 0; i < PANEL_STEPS; i++) {
+        var el = document.getElementById('step-p' + i);
+        if (el) el.classList.toggle('step-hidden', i !== panelStep);
+        var st = document.querySelector('[data-panel-step="' + i + '"]');
+        if (st) st.classList.toggle('active', i === panelStep);
+      }
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    }
+
+    document.querySelectorAll('#panelStepper [data-panel-step]').forEach(function (node) {
+      node.addEventListener('click', function () {
+        var s = parseInt(node.getAttribute('data-panel-step'), 10);
+        if (!isNaN(s)) setPanelStep(s);
+      });
+    });
+
+    document.getElementById('n0').addEventListener('click', function () { setPanelStep(1); });
+    document.getElementById('b1').addEventListener('click', function () { setPanelStep(0); });
+    document.getElementById('n1').addEventListener('click', function () { setPanelStep(2); });
+    document.getElementById('b2').addEventListener('click', function () { setPanelStep(1); });
+    document.getElementById('n2').addEventListener('click', function () { setPanelStep(3); });
+    document.getElementById('b3').addEventListener('click', function () { setPanelStep(2); });
+
+    function addBandRow(b) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="col-mid" data-label="Mín. %"><input type="number" class="b-min cell-inp" step="0.01" required title="Mín. margem %"/></td>' +
+        '<td class="col-mid" data-label="Máx. %"><input type="number" class="b-max cell-inp" step="0.01" placeholder="—" title="Máx. ou vazio (última faixa)"/></td>' +
+        '<td class="col-n" data-label="Comissão %"><input type="number" class="b-rate cell-inp" step="0.01" min="0" max="100" required title="Comissão % sobre a venda"/></td>' +
+        '<td class="col-act" data-label=""><button type="button" class="btn-comm-del rm" title="Remover faixa" aria-label="Remover">×</button></td>';
+      if (b) {
+        tr.querySelector('.b-min').value = b.min;
+        if (b.max != null) tr.querySelector('.b-max').value = b.max;
+        tr.querySelector('.b-rate').value = b.ratePercent;
+      }
+      tr.querySelector('.rm').addEventListener('click', function () { tr.remove(); });
+      bandBody.appendChild(tr);
+    }
+    function collectBands() {
+      var rows = bandBody.querySelectorAll('tr');
+      var out = [];
+      for (var i = 0; i < rows.length; i++) {
+        var tr = rows[i];
+        var maxS = (tr.querySelector('.b-max').value || '').trim();
+        out.push({
+          min: parseFloat(tr.querySelector('.b-min').value, 10),
+          max: maxS === '' ? null : parseFloat(maxS, 10),
+          ratePercent: parseFloat(tr.querySelector('.b-rate').value, 10)
+        });
+      }
+      return out;
+    }
+    function fillForm(data) {
+      if (data && typeof data.writeKeyRequired === 'boolean') {
+        writeKeyRequired = data.writeKeyRequired;
+        setAuthUi();
+      }
+      if (data && typeof data.accessKeyRequired === 'boolean') {
+        accessKeyRequired = data.accessKeyRequired;
+        updateLogoutVis();
+      }
+      var ps = data && data.productStep;
+      if (!ps) return;
+      document.getElementById('defaultFactor').value = ps.defaultFactor;
+      document.getElementById('minFactor').value = ps.minFactor;
+      document.getElementById('ebRateIsento').value = ps.ebRateIsento;
+      document.getElementById('ebRateNaoIsento').value = ps.ebRateNaoIsento;
+      document.getElementById('excludeServicesFromProductTable').checked = !!ps.excludeServicesFromProductTable;
+      bandBody.innerHTML = '';
+      (ps.commissionBands || []).forEach(function (b) { addBandRow(b); });
+    }
+    function load() {
+      clearMsg();
+      var bar = document.getElementById('barStatus');
+      if (bar) bar.textContent = 'A carregar regras…';
+      return fetch(API, opt({ cache: 'no-store' }))
+        .then(function (r) {
+          return r.json().then(function (data) {
+            return { ok: r.ok, data: data || {} };
+          });
+        })
+        .then(function (x) {
+          if (!x.ok) {
+            onPanelUnlocked();
+            fillForm(Object.assign({ writeKeyRequired: false }, x.data));
+            if (bar) bar.textContent = 'Resposta inesperada do servidor (HTTP não OK).';
+            showMsg((x.data && x.data.error) || 'Não foi possível ler a config.', false);
+            return;
+          }
+          onPanelUnlocked();
+          fillForm(x.data);
+          setBar();
+        })
+        .catch(function (e) {
+          onPanelUnlocked();
+          if (bar) bar.textContent = 'Erro a ligar à API do painel';
+          showMsg('Erro: ' + (e && e.message ? e.message : e), false);
+          writeKeyRequired = false;
+          setAuthUi();
+          if (keyStatusNote) {
+            keyStatusNote.innerHTML =
+              '<strong>API em falta.</strong> Se o servidor tiver <code>PANEL_WRITE_KEY</code>, a gravação devolve 401 com chave errada. A entrada do painel usa <code>PANEL_ACCESS_KEY</code> noutro ecrã.';
+          }
+        });
+    }
+
+    function bootstrap() {
+      var bar = document.getElementById('barStatus');
+      fetch(API_ACCESS_STATUS, opt())
+        .then(function (r) {
+          return r.json().then(function (j) {
+            return { ok: r.ok, j: j || {} };
+          });
+        })
+        .then(function (x) {
+          if (!x.ok) {
+            onPanelUnlocked();
+            return load();
+          }
+          accessKeyRequired = !!x.j.accessKeyRequired;
+          if (x.j.accessKeyRequired && !x.j.authenticated) {
+            showAccessGate('');
+            if (bar) {
+              bar.textContent =
+                'Entrada do painel protegida (PANEL_ACCESS_KEY). O Gerador lê regras por GET sem esta senha.';
+            }
+            return;
+          }
+          onPanelUnlocked();
+          updateLogoutVis();
+          return load();
+        })
+        .catch(function () {
+          onPanelUnlocked();
+          load();
+        });
+    }
+
+    function tryLogin() {
+      var v = (accessKeyField && accessKeyField.value) ? accessKeyField.value.trim() : '';
+      if (accessErr) accessErr.textContent = '';
+      if (!v) {
+        if (accessErr) accessErr.textContent = 'Preenche a senha de acesso.';
+        return;
+      }
+      var bar = document.getElementById('barStatus');
+      fetch(
+        API_LOGIN,
+        opt({
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessKey: v })
+        })
+      )
+        .then(function (r) {
+          return r.json().then(function (j) {
+            return { ok: r.ok, j: j || {} };
+          });
+        })
+        .then(function (x) {
+          if (!x.ok) {
+            if (accessErr) {
+              x.j && x.j.error
+                ? (accessErr.textContent = x.j.error)
+                : (accessErr.textContent = 'Senha recusada.');
+            }
+            return;
+          }
+          if (x.j.writeKeyRequired != null) writeKeyRequired = !!x.j.writeKeyRequired;
+          accessKeyRequired = true;
+          onPanelUnlocked();
+          updateLogoutVis();
+          return load();
+        })
+        .catch(function () {
+          if (accessErr) accessErr.textContent = 'Falha de rede a validar a senha.';
+        });
+    }
+
+    if (accessSubmit) accessSubmit.addEventListener('click', tryLogin);
+    if (accessKeyField) {
+      accessKeyField.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          tryLogin();
+        }
+      });
+    }
+    if (accessLogout) {
+      accessLogout.addEventListener('click', function () {
+        var bar0 = document.getElementById('barStatus');
+        fetch(API_LOGOUT, opt({ method: 'POST' }))
+          .then(function () {
+            accessKeyRequired = true;
+            showAccessGate('');
+            if (bar0) bar0.textContent = 'Saiu do painel. Volta a entrar com PANEL_ACCESS_KEY.';
+          })
+          .catch(function () {
+            showAccessGate('');
+            if (bar0) bar0.textContent = 'Saiu do painel. Volta a entrar com PANEL_ACCESS_KEY.';
+          });
+      });
+    }
+
+    document.getElementById('addBand').addEventListener('click', function () { addBandRow({ min: 0, max: null, ratePercent: 0 }); });
+    document.getElementById('reload').addEventListener('click', function () { load(); });
+
+    document.getElementById('panelSave').addEventListener('click', function () {
+      var key = (writeKeyInput && writeKeyInput.value) ? writeKeyInput.value.trim() : '';
+      if (writeKeyRequired && !key) {
+        showMsg('Chave em falta — a gravação neste servidor está bloqueada sem a chave correta (nada é alterado).', false);
+        if (keyBlock) { keyBlock.classList.add('admin-shake'); setTimeout(function () { keyBlock.classList.remove('admin-shake'); }, 400); }
+        if (writeKeyInput) { writeKeyInput.focus(); }
+        return;
+      }
+      var body = {
+        productStep: {
+          defaultFactor: parseFloat(document.getElementById('defaultFactor').value, 10),
+          minFactor: parseFloat(document.getElementById('minFactor').value, 10),
+          ebRateIsento: parseFloat(document.getElementById('ebRateIsento').value, 10),
+          ebRateNaoIsento: parseFloat(document.getElementById('ebRateNaoIsento').value, 10),
+          excludeServicesFromProductTable: document.getElementById('excludeServicesFromProductTable').checked,
+          commissionBands: collectBands()
+        }
+      };
+      var putH = Object.assign({}, (fopts && fopts.headers) || {}, { 'Content-Type': 'application/json' });
+      if (key) putH['Authorization'] = 'Bearer ' + key;
+      fetch(API, opt({ method: 'PUT', headers: putH, body: JSON.stringify(body) }))
+        .then(function (r) {
+          return r.json().then(function (j) { return { status: r.status, ok: r.ok, j: j }; });
+        })
+        .then(function (x) {
+          if (x.status === 401) {
+            if (x.j && x.j.code === 'ACCESS_REQUIRED') {
+              showAccessGate('Sessão de entrada expirou ou em falta.');
+              showMsg('Voltaste a ser pedida a senha de acesso (PANEL_ACCESS_KEY). Nada foi gravado.', false);
+            } else {
+              showMsg('Chave de gravar recusada (PANEL_WRITE_KEY). Nada foi gravado.', false);
+              if (keyBlock) { keyBlock.classList.add('admin-shake'); setTimeout(function () { keyBlock.classList.remove('admin-shake'); }, 400); }
+              if (writeKeyInput) writeKeyInput.value = '';
+            }
+            return;
+          }
+          if (x.ok) {
+            try { localStorage.setItem('interatell-panel-config-saved', String(Date.now())); } catch (e) {}
+            if (x.j && x.j.config) fillForm(x.j.config);
+            showMsg('Gravado.', true);
+            return;
+          }
+          showMsg((x.j && x.j.error) ? x.j.error : 'Erro ao guardar', false);
+        })
+        .catch(function (err) {
+          showMsg('Rede: ' + (err && err.message), false);
+        });
+    });
+    bootstrap();
+  })();
+  </script>
+</body>
+</html>

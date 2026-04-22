@@ -266,13 +266,11 @@ function bindWizardNav(){
         clearStep4FieldErrors();
         const CO = window.CLIENT_OPTIONS || {};
         const pagEl = document.getElementById('proposal-pagamento');
-        const prazoEl = document.getElementById('proposal-prazo-entrega');
         const pagamento = pagEl
           ? String(pagEl.value != null ? pagEl.value : (pagEl.textContent || '')).trim()
           : (CO.proposalPagamento || '').trim();
-        const prazoRaw = prazoEl
-          ? String(prazoEl.value != null ? prazoEl.value : (prazoEl.textContent || '')).trim().replace(/[^\d.,-]/g, '')
-          : CO.proposalPrazoEntrega;
+        const prazoRaw = CO.proposalPrazoEntrega;
+        const prazoNum = Number(prazoRaw);
 
         let hasError = false;
 
@@ -282,10 +280,11 @@ function bindWizardNav(){
           hasError = true;
         }
 
-        const prazoNum = Number(String(prazoRaw).replace(',', '.'));
         if (prazoRaw === undefined || prazoRaw === null || prazoRaw === '' || isNaN(prazoNum) || prazoNum <= 0) {
-          setStep4FieldError('prazo', 'Informe o prazo de entrega em dias (número maior que zero).');
-          if (!hasError && prazoEl && typeof prazoEl.focus === 'function') prazoEl.focus();
+          setStep4FieldError(
+            'prazo',
+            'O prazo vem do negócio/cotação. Defina no Bitrix e recarregue o card.'
+          );
           hasError = true;
         }
 

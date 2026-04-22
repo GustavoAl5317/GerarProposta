@@ -1469,14 +1469,7 @@ function flushWizardFieldsToClientOptions() {
       var pv = String(pag.value || "").trim();
       if (pv) CO.proposalPagamento = pv;
     }
-    var pr = document.getElementById("proposal-prazo-entrega");
-    if (pr && typeof pr.value !== "undefined") {
-      var rawPz = String(pr.value || "").trim();
-      if (rawPz !== "") {
-        var nPz = Number(rawPz.replace(",", "."));
-        if (!isNaN(nPz) && nPz > 0) CO.proposalPrazoEntrega = nPz;
-      }
-    }
+    // Prazo de entrega: somente CLIENT_OPTIONS (carregado do Bitrix), não ler do DOM
     var objEl = document.getElementById("proposal-objective");
     if (objEl) {
       var objTxt = "";
@@ -1575,14 +1568,15 @@ function generateQuote() {
       _generateQuoteRunning = false;
       setGenerateProposalButtonBusy(false);
       uxToastProposal(
-        "Informe o prazo de entrega em dias (maior que zero) na etapa Prazos.",
+        "O prazo de entrega vem do negócio/cotação. Defina o campo no Bitrix (ex.: UF de prazo) e recarregue o deal.",
         "error"
       );
       if (typeof setStep4FieldError === "function") {
-        setStep4FieldError("prazo", "Informe o prazo de entrega em dias (número maior que zero).");
+        setStep4FieldError(
+          "prazo",
+          "Prazo não carregado. Defina no Bitrix e atualize o card."
+        );
       }
-      const prazoInput = document.getElementById("proposal-prazo-entrega");
-      if (prazoInput && prazoInput.focus) prazoInput.focus();
       return;
     }
 
@@ -1866,34 +1860,8 @@ function continueAfterProductRows(dealId, quoteId, comments) {
         : "da lista 59";
     proposalGenProgressSetSteps(1, 48, "Coletando dados do formulário e " + _vCollectSuffix + "...");
 
-    // IMPORTANTE: Capturar valores dos campos do formulário antes de salvar
-    // Isso garante que valores digitados pelo usuário sejam salvos
-    const prazoField = document.getElementById('proposal-prazo-entrega');
-    if (prazoField) {
-      const isInputLike = typeof prazoField.value !== 'undefined';
-      const rawPrazo = isInputLike
-        ? String(prazoField.value || '').trim()
-        : String(prazoField.textContent || '').trim();
+    // Prazo de entrega não é digitável — permanece o valor já vindo do sistema (CLIENT_OPTIONS)
 
-      if (rawPrazo && rawPrazo !== '' && rawPrazo !== '—' && rawPrazo !== '-') {
-        // Aceita formatos como "30", "30 dias", "30,0"
-        const normalized = rawPrazo.replace(',', '.');
-        const match = normalized.match(/-?\d+(?:\.\d+)?/);
-        const prazoValue = match ? Number(match[0]) : NaN;
-
-        if (!isNaN(prazoValue) && prazoValue > 0 && prazoValue < 1000) {
-          window.CLIENT_OPTIONS.proposalPrazoEntrega = prazoValue;
-        } else {
-          // Não limpar automaticamente para evitar perder prazo já carregado de versão/deal.
-        }
-      } else if (isInputLike) {
-        // Só limpa quando o campo é input e veio realmente vazio (edição intencional).
-        window.CLIENT_OPTIONS.proposalPrazoEntrega = undefined;
-      } else {
-      }
-    } else {
-    }
-    
     const pagamentoField = document.getElementById('proposal-pagamento');
     if (pagamentoField && pagamentoField.value) {
       window.CLIENT_OPTIONS.proposalPagamento = String(pagamentoField.value).trim();
@@ -4094,6 +4062,14 @@ Object.keys(selProducts).forEach(function (id) {
 function createDocumentWithProjectDocx(values, scenario, dealIdForUpload, quoteId, versionElementIdPinned) {
   proposalGenProgressSetSteps(2, 82, "Gerando arquivo DOCX no servidor...");
   const cf = window.PRODUCT_CUSTOM_FIELDS || {};
+  const _coForBilling = window.CLIENT_OPTIONS || {};
+  function docRowBillingCnpj() {
+    var manual = _coForBilling.proposalCnpjFaturamento && String(_coForBilling.proposalCnpjFaturamento).trim();
+    if (manual) return manual;
+    if (values.CnpjFaturamento != null && String(values.CnpjFaturamento).trim() !== "")
+      return String(values.CnpjFaturamento).trim();
+    return "";
+  }
   var pinnedAttachId =
     versionElementIdPinned != null && versionElementIdPinned !== ""
       ? Number(versionElementIdPinned)
@@ -4216,7 +4192,7 @@ function createDocumentWithProjectDocx(values, scenario, dealIdForUpload, quoteI
       qty: (p && (p.ProductQuantity != null ? Number(p.ProductQuantity) : p.QUANTITY != null ? Number(p.QUANTITY) : 1)) || 1,
       unitPrice,
       deliveryDeadline: prazo,
-      billing: (values.ufCrmFormaPagamento != null ? String(values.ufCrmFormaPagamento) : values.CnpjFaturamento != null ? String(values.CnpjFaturamento) : "") || "",
+      billing: docRowBillingCnpj(),
     };
   }
 
@@ -4263,7 +4239,7 @@ function createDocumentWithProjectDocx(values, scenario, dealIdForUpload, quoteI
       qty: (s && (s.ServiceQuantity != null ? Number(s.ServiceQuantity) : s.QUANTITY != null ? Number(s.QUANTITY) : 1)) || 1,
       unitPrice,
       deliveryDeadline: prazo,
-      billing: (values.ufCrmFormaPagamento != null ? String(values.ufCrmFormaPagamento) : values.CnpjFaturamento != null ? String(values.CnpjFaturamento) : "") || "",
+      billing: docRowBillingCnpj(),
     };
   }
 

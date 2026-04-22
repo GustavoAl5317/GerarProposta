@@ -55,9 +55,10 @@ export function generateDocx(templateData, outputFileName, templatePath) {
   const sanitized = sanitizeData(templateData);
   doc.render(sanitized);
 
+  // STORE: evita recompressão do pacote; melhor fidelidade de imagens no LibreOffice
   const buf = doc.getZip().generate({
     type: 'nodebuffer',
-    compression: 'DEFLATE',
+    compression: 'STORE',
   });
 
   const outputDir = config.paths.output;
