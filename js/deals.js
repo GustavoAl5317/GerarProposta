@@ -2863,13 +2863,7 @@ function updateAllFormFieldsFromVersion() {
       if (field) {
         const ok = !isNaN(n) && n > 0;
         const txt = ok ? `${n} dia${n !== 1 ? "s" : ""}` : "—";
-        if (field.tagName === "INPUT" || field.tagName === "TEXTAREA") {
-          field.value = String(value);
-          field.dispatchEvent(new Event("input", { bubbles: true }));
-          field.dispatchEvent(new Event("change", { bubbles: true }));
-        } else {
-          field.textContent = txt;
-        }
+        field.textContent = txt;
       }
       return true;
     }

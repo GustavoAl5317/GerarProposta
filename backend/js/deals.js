@@ -2851,6 +2851,18 @@ function updateAllFormFieldsFromVersion() {
   
   // Função auxiliar para atualizar um campo
   function updateField(fieldId, value, logName) {
+    if (fieldId === "proposal-prazo-entrega") {
+      if (value === undefined || value === null || value === "") return false;
+      const n = Number(value);
+      window.CLIENT_OPTIONS.proposalPrazoEntrega = n;
+      const field = document.getElementById("proposal-prazo-entrega");
+      if (field) {
+        const ok = !isNaN(n) && n > 0;
+        const txt = ok ? `${n} dia${n !== 1 ? "s" : ""}` : "—";
+        field.textContent = txt;
+      }
+      return true;
+    }
     const field = document.getElementById(fieldId);
     if (!field) {
       return false;
@@ -2865,8 +2877,6 @@ function updateAllFormFieldsFromVersion() {
       // Também atualizar diretamente no CLIENT_OPTIONS se necessário
       if (fieldId === 'proposal-pagamento') {
         window.CLIENT_OPTIONS.proposalPagamento = String(value).trim();
-      } else if (fieldId === 'proposal-prazo-entrega') {
-        window.CLIENT_OPTIONS.proposalPrazoEntrega = Number(value);
       } else if (fieldId === 'proposal-cnpj-faturamento') {
         window.CLIENT_OPTIONS.proposalCnpjFaturamento = String(value).trim();
       } else if (fieldId === 'proposal-cnpj-entrega') {

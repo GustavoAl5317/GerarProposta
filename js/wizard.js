@@ -56,15 +56,15 @@ function clearStep4FieldErrors() {
     }
   });
   var pag = document.getElementById("proposal-pagamento");
-  var pr = document.getElementById("proposal-prazo-entrega");
+  var prWrap = document.getElementById("wrap-proposal-prazo");
   if (pag) pag.style.borderColor = "";
-  if (pr) pr.style.borderColor = "";
+  if (prWrap) prWrap.style.borderColor = "";
 }
 
 function setStep4FieldError(which, msg) {
   var map = {
     pagamento: ["wrap-proposal-pagamento", "err-proposal-pagamento", "proposal-pagamento"],
-    prazo: ["wrap-proposal-prazo", "err-proposal-prazo", "proposal-prazo-entrega"],
+    prazo: ["wrap-proposal-prazo", "err-proposal-prazo", "wrap-proposal-prazo"],
   };
   var p = map[which];
   if (!p) return;

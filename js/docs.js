@@ -1469,7 +1469,7 @@ function flushWizardFieldsToClientOptions() {
       var pv = String(pag.value || "").trim();
       if (pv) CO.proposalPagamento = pv;
     }
-    // Prazo de entrega: somente CLIENT_OPTIONS (carregado do Bitrix), não ler do DOM
+    // Prazo de entrega: somente do sistema (negócio/cotação/versão), não lê do DOM.
     var objEl = document.getElementById("proposal-objective");
     if (objEl) {
       var objTxt = "";
@@ -1568,14 +1568,13 @@ function generateQuote() {
       _generateQuoteRunning = false;
       setGenerateProposalButtonBusy(false);
       uxToastProposal(
-        "O prazo de entrega vem do negócio/cotação. Defina o campo no Bitrix (ex.: UF de prazo) e recarregue o deal.",
+        "Prazo de entrega ausente. Defina no Bitrix (negócio/cotação) e recarregue o card — não é editável no app.",
         "error"
       );
       if (typeof setStep4FieldError === "function") {
-        setStep4FieldError(
-          "prazo",
-          "Prazo não carregado. Defina no Bitrix e atualize o card."
-        );
+        setStep4FieldError("prazo", "Defina o prazo no Bitrix e recarregue. Valor vindo do sistema.");
+      } else if (typeof showStep === "function") {
+        showStep(4);
       }
       return;
     }
@@ -1860,8 +1859,7 @@ function continueAfterProductRows(dealId, quoteId, comments) {
         : "da lista 59";
     proposalGenProgressSetSteps(1, 48, "Coletando dados do formulário e " + _vCollectSuffix + "...");
 
-    // Prazo de entrega não é digitável — permanece o valor já vindo do sistema (CLIENT_OPTIONS)
-
+    // Prazo: só CLIENT_OPTIONS (Bitrix/versão), nunca sobrescrever a partir do DOM.
     const pagamentoField = document.getElementById('proposal-pagamento');
     if (pagamentoField && pagamentoField.value) {
       window.CLIENT_OPTIONS.proposalPagamento = String(pagamentoField.value).trim();

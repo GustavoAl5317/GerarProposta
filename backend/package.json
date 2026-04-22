@@ -1,5 +1,4 @@
 {
-<<<<<<< HEAD
   "name": "proposta-interatell",
   "version": "1.0.0",
   "private": true,
@@ -20,18 +19,5 @@
     "pizzip": "^3.1.4",
     "puppeteer-core": "^22.0.0",
     "sql.js": "^1.11.0"
-=======
-  "name": "proposta-interatell-frontend",
-  "private": true,
-  "description": "Wizard de propostas — frontend + API na mesma porta (npm start)",
-  "scripts": {
-    "build:css": "node backend/build-css-bundle.js",
-    "prestart": "node backend/build-css-bundle.js",
-    "start": "node backend/server.js",
-    "start:static": "serve . -l 8080 --cors"
-  },
-  "devDependencies": {
-    "serve": "^14.2.4"
->>>>>>> d8ad70fe4e6bcfd0f2ba070a87e1c33eeac3a924
   }
 }
